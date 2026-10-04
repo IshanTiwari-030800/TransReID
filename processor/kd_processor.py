@@ -11,6 +11,7 @@ import wandb
 import yaml
 from torch.cuda import amp
 
+from kd.methods import describe_loss
 from utils.meter import AverageMeter
 from utils.metrics import R1_mAP_eval
 from .processor import CKPT_NAME, _unwrap, _wandb_log
@@ -56,6 +57,17 @@ def _save_checkpoint(path, epoch, global_step, best_map, best_epoch, wandb_run_i
     tmp = path + '.tmp'
     torch.save(state, tmp)
     os.replace(tmp, path)
+
+
+def _wandb_tags(cfg):
+    """Dataset, KD method, teacher (its config's basename, e.g. vit_base_p8), 'finetune' and WANDB.TAGS."""
+    tags = [cfg.DATASETS.NAMES if isinstance(cfg.DATASETS.NAMES, str) else cfg.DATASETS.NAMES[0],
+            'kd_' + cfg.KD.METHOD]
+    if cfg.KD.TEACHER.CONFIG:
+        tags.append('teacher_' + os.path.splitext(os.path.basename(cfg.KD.TEACHER.CONFIG))[0])
+    if cfg.MODEL.PRETRAIN_CHOICE == 'finetune':
+        tags.append('finetune')
+    return tags + list(cfg.WANDB.TAGS)
 
 
 def _append_metrics(output_dir, record):
@@ -113,9 +125,14 @@ def do_train_kd(cfg, model, teacher, kd, train_loader, train_loader_normal, val_
         return
 
     if use_wandb:
+        formula, terms = describe_loss(cfg)
+        run_config = yaml.safe_load(cfg.dump())
+        # The loss as a formula and as {term: weight, loss, input}, so W&B shows what each train/*_loss curve is
+        run_config.update({'loss_formula': formula, 'loss_terms': terms})
         wandb.init(project=cfg.WANDB.PROJECT, name=cfg.WANDB.NAME or os.path.basename(os.path.normpath(cfg.OUTPUT_DIR)),
-                   config=yaml.safe_load(cfg.dump()), id=wandb_run_id, resume="allow")
+                   config=run_config, notes=formula, tags=_wandb_tags(cfg), id=wandb_run_id, resume="allow")
         wandb_run_id = wandb.run.id
+        wandb.run.summary['loss_formula'] = formula
 
     if teacher is not None and cfg.KD.TEACHER.EVAL_AT_START and start_epoch == 1:
         if is_main:
@@ -138,7 +155,7 @@ def do_train_kd(cfg, model, teacher, kd, train_loader, train_loader_normal, val_
                                                           find_unused_parameters=True)
     params = [p for p in model.parameters() if p.requires_grad]
 
-    meters = {k: AverageMeter() for k in ('loss', 'reid_loss', 'kd_loss', 'acc', 'grad_norm')}
+    meters = {k: AverageMeter() for k in ('loss', 'id_loss', 'triplet_loss', 'kd_loss', 'acc', 'grad_norm')}
     stat_meters = {}
     logger.info('start training: KD method {}, student sees {} view(s), teacher sees {}'.format(
         cfg.KD.METHOD, student_views, teacher_views))
@@ -165,7 +182,7 @@ def do_train_kd(cfg, model, teacher, kd, train_loader, train_loader_normal, val_
                 s_out = {'score': out[0], 'global_feat': out[1]}
                 if len(out) > 2:
                     s_out['head'] = out[2]
-                reid_loss = reid_loss_fn(s_out['score'], s_out['global_feat'], s_target, s_cam)
+                reid_loss, reid_parts = reid_loss_fn(s_out['score'], s_out['global_feat'], s_target)
                 t_out = None
                 if teacher is not None:
                     t_out = teacher(torch.cat(views[:teacher_views]), cam_label=cam.repeat(teacher_views),
@@ -185,7 +202,8 @@ def do_train_kd(cfg, model, teacher, kd, train_loader, train_loader_normal, val_
 
             n = s_img.shape[0]
             meters['loss'].update(loss.item(), n)
-            meters['reid_loss'].update(reid_loss.item(), n)
+            meters['id_loss'].update(reid_parts['id'].item(), n)
+            meters['triplet_loss'].update(reid_parts['triplet'].item(), n)
             meters['kd_loss'].update(kd_loss.item(), n)
             meters['acc'].update((s_out['score'].argmax(1) == s_target).float().mean().item(), 1)
             if torch.isfinite(grad_norm):
@@ -196,11 +214,11 @@ def do_train_kd(cfg, model, teacher, kd, train_loader, train_loader_normal, val_
             if with_stats:
                 base_lr = scheduler._get_lr(epoch)[0]
                 stats_str = ', '.join('{} {:.4g}'.format(k.split('/')[-1], m.avg) for k, m in stat_meters.items())
-                logger.info("Epoch[{}] Iteration[{}/{}] Loss: {:.3f} (reid {:.3f}, kd {:.3f}), Acc: {:.3f}, "
-                            "Grad: {:.2f}, Base Lr: {:.2e} | {}".format(
-                                epoch, n_iter + 1, n_iters, meters['loss'].avg, meters['reid_loss'].avg,
-                                meters['kd_loss'].avg, meters['acc'].avg, meters['grad_norm'].avg, base_lr,
-                                stats_str))
+                logger.info("Epoch[{}] Iteration[{}/{}] Loss: {:.3f} (id {:.3f}, triplet {:.3f}, kd {:.3f}), "
+                            "Acc: {:.3f}, Grad: {:.2f}, Base Lr: {:.2e} | {}".format(
+                                epoch, n_iter + 1, n_iters, meters['loss'].avg, meters['id_loss'].avg,
+                                meters['triplet_loss'].avg, meters['kd_loss'].avg, meters['acc'].avg,
+                                meters['grad_norm'].avg, base_lr, stats_str))
                 if use_wandb:
                     log = {'train/' + k: m.avg for k, m in meters.items()}
                     log.update({k: m.avg for k, m in stat_meters.items()})

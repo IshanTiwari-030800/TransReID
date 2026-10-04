@@ -13,8 +13,7 @@ import torch
 
 from config import cfg
 from datasets import make_dataloader
-from kd import build_kd, build_teacher, make_kd_optimizer
-from loss import make_loss
+from kd import ReIDLoss, build_kd, build_teacher, describe_loss, make_kd_optimizer
 from model import make_model
 from processor.kd_processor import do_train_kd
 from solver.scheduler_factory import create_scheduler
@@ -29,7 +28,10 @@ def check_kd_config(cfg):
     method = cfg.KD.METHOD
     if cfg.MODEL.JPM:
         raise ValueError('train_kd.py expects a single global feature; set MODEL.JPM False')
-    if method in ('none', 'soft') and cfg.INPUT.NUM_VIEWS != 1:
+    if cfg.DATALOADER.SAMPLER != 'softmax_triplet' or cfg.MODEL.METRIC_LOSS_TYPE != 'triplet':
+        raise ValueError('train_kd.py trains with ID + triplet loss: needs DATALOADER.SAMPLER softmax_triplet and '
+                         'MODEL.METRIC_LOSS_TYPE triplet')
+    if method in ('none', 'soft', 'hard') and cfg.INPUT.NUM_VIEWS != 1:
         raise ValueError('KD.METHOD {} uses one view; set INPUT.NUM_VIEWS 1'.format(method))
     if method == 'dino':
         s, v = cfg.KD.DINO.STUDENT_VIEWS, cfg.INPUT.NUM_VIEWS
@@ -105,7 +107,8 @@ if __name__ == '__main__':
     logger.info("Student: {} ({:.1f}M params incl. KD head), initialised from: {}".format(
         cfg.MODEL.TRANSFORMER_TYPE, sum(p.numel() for p in student.parameters()) / 1e6, init))
 
-    reid_loss_fn, _ = make_loss(cfg, num_classes=num_classes)
+    reid_loss_fn = ReIDLoss(cfg, num_classes)
+    logger.info("Loss: {}".format(describe_loss(cfg)[0]))
     optimizer = make_kd_optimizer(cfg, student)
     scheduler = create_scheduler(cfg, optimizer)
 

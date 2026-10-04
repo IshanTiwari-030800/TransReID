@@ -1,24 +1,36 @@
-# Knowledge distillation: ViT-B/16 ReID teacher → randomly initialised deformable ViT-B/8
+# Knowledge distillation: ViT-B/12 and ViT-B/8 ReID teachers → randomly initialised deformable ViT-B/8
 
-For each dataset, the ViT-Base/16 trained on that dataset is distilled into a **randomly initialised** deformable
-ViT-Base with 8×8 patches. Two KD recipes plus a no-KD baseline are implemented and configured independently:
+For each dataset, the ViT-Base/12 and the ViT-Base/8 trained on that dataset are each distilled into a **randomly
+initialised** deformable ViT-Base with 8×8 patches, with two KD recipes (soft-label and hard-label). Each distilled
+student is then fine-tuned on the same dataset without the teacher:
 
 ```text
-16×16 trained ReID checkpoints (frozen)
+ViT-B/12 and ViT-B/8 trained ReID checkpoints (frozen)
         ↓
-Market-1501 ──→ Deformable ViT 8×8 + {soft KD | DINO KD | none} ──→ kd_runs/market1501/<method>/
-VeRi-776    ──→ Deformable ViT 8×8 + {soft KD | DINO KD | none} ──→ kd_runs/veri776/<method>/
-VeRi-Wild   ──→ Deformable ViT 8×8 + {soft KD | DINO KD | none} ──→ kd_runs/veriwild/<method>/
+Market-1501 ──→ Deformable ViT 8×8 + {soft KD | hard KD} ──→ fine-tune ──→ kd_runs/market1501/<method>_<teacher>[_ft]/
+VeRi-776    ──→ Deformable ViT 8×8 + {soft KD | hard KD} ──→ fine-tune ──→ kd_runs/veri776/<method>_<teacher>[_ft]/
+VeRi-Wild   ──→ Deformable ViT 8×8 + {soft KD | hard KD} ──→ fine-tune ──→ kd_runs/veriwild/<method>_<teacher>[_ft]/
 ```
 
-| Dataset    | Teacher config                              | Teacher weights (`/mnt/data/ishant/TransReID/logs/…`)     | Teacher mAP / R1 |
-|------------|---------------------------------------------|-----------------------------------------------------------|------------------|
-| Market-1501| `configs/Market/vit_base_p16_control.yml`   | `market_vit_base_p16_control/transformer_best.pth`        | 87.3 / 94.6      |
-| VeRi-776   | `configs/VeRi/vit_base_p16_control.yml`     | `veri_vit_base_p16_control/transformer_best.pth`          | 79.1 / 96.7      |
-| VeRi-Wild  | `configs/VeriWild/vit_base_p16_control.yml` | `veriwild_vit_base_p16_control_ddp2/transformer_best.pth` | 79.2 / 91.2      |
+3 datasets × 2 teachers × 2 recipes = 12 KD runs, plus 12 fine-tuning runs. A no-KD baseline (`baseline.yml`) is
+kept as an optional reference.
 
-Every run re-evaluates its teacher before training (`KD.TEACHER.EVAL_AT_START`) and logs the checkpoint's sha256,
-so a wrong or corrupted teacher shows up in the first minute of `train_log.txt` and `metrics.jsonl`.
+| Dataset    | Teacher | Teacher config                      | Teacher weights (`/mnt/data/ishant/TransReID/logs/…`) | Teacher mAP / R1 |
+|------------|---------|-------------------------------------|---------------------------------------------------|------------------|
+| Market-1501| P12     | `configs/Market/vit_base_p12.yml`   | `market_vit_base_p12/transformer_best.pth`        | 88.4 / 95.2      |
+| Market-1501| P8      | `configs/Market/vit_base_p8.yml`    | `market_vit_base_p8/transformer_best.pth`         | 88.2 / 95.2      |
+| VeRi-776   | P12     | `configs/VeRi/vit_base_p12.yml`     | `veri_vit_base_p12/transformer_best.pth`          | 79.4 / 96.7      |
+| VeRi-776   | P8      | `configs/VeRi/vit_base_p8.yml`      | `veri_vit_base_p8/transformer_best.pth`           | 80.0 / 96.9      |
+| VeRi-Wild  | P12     | `configs/VeriWild/vit_base_p12.yml` | `veriwild_vit_base_p12_ddp2/transformer_best.pth` | 80.7 / 91.7      |
+| VeRi-Wild  | P8      | `configs/VeriWild/vit_base_p8.yml`  | `veriwild_vit_base_p8_ddp2/transformer_best.pth`  | training (76.5 / 90.4 at epoch 60) |
+
+All teachers are ImageNet-initialised ViT-Bases trained for 100 epochs (`KD.TEACHER.EPOCHS: 100`). The teacher is
+chosen per run by `slurm/kd/submit.sh`; the KD configs leave `KD.TEACHER.CONFIG`/`WEIGHT` empty so a run without one
+fails instead of silently using a default. Every run re-evaluates its teacher before training
+(`KD.TEACHER.EVAL_AT_START`) and logs the checkpoint's sha256, so a wrong or corrupted teacher shows up in the first
+minutes of `train_log.txt` and `metrics.jsonl`. When a `checkpoint_latest.pth` sits next to the teacher weights, the
+run also refuses to start until that checkpoint has reached `KD.TEACHER.EPOCHS`, so a KD run queued behind a
+teacher that is still training can't distil a half-trained one.
 
 ## Layout
 
@@ -26,13 +38,14 @@ so a wrong or corrupted teacher shows up in the first minute of `train_log.txt` 
 |---|---|
 | `model/backbones/deformable_vit.py` | Deformable ViT-B/8 student (`deformable_vit_base_patch8_TransReID`) |
 | `kd/teacher.py` | Rebuilds the teacher from its own yml, loads its weights strictly, freezes it |
-| `kd/losses.py` | Soft-KD KL, DINO head, Sinkhorn-Knopp, EMA centering, DINO cross-entropy, KoLeo |
-| `kd/methods.py` | The recipes behind one interface: `NoKD`, `SoftKD`, `DINOKD` |
-| `processor/kd_processor.py` | Training loop: AMP, DDP, grad clipping, eval, best/latest/resume checkpoints |
-| `train_kd.py` | Entry point |
-| `configs/KD/<Market,VeRi,VeriWild>/<baseline,soft_kd,dino_kd>.yml` | One config per run |
-| `slurm/kd/submit.sh`, `slurm/kd/train_kd.sh` | Slurm submission (chained resume jobs, GPU pinning) |
-| `kd_runs/<market1501,veri776,veriwild>/<baseline,soft_kd,dino_kd>/` | Run outputs |
+| `kd/losses.py` | ID + triplet (`ReIDLoss`), soft-KD KL, hard-KD cross-entropy (plus the unused DINO pieces) |
+| `kd/methods.py` | The recipes behind one interface: `NoKD`, `SoftKD`, `HardKD`; `describe_loss` (formula logged to W&B) |
+| `processor/kd_processor.py` | Training loop: AMP, DDP, grad clipping, eval, best/latest/resume checkpoints, W&B |
+| `train_kd.py` | Entry point (KD and fine-tuning) |
+| `configs/KD/<Market,VeRi,VeriWild>/<soft_kd,hard_kd,finetune,baseline>.yml` | One config per recipe |
+| `slurm/kd/submit.sh`, `slurm/kd/train_kd.sh` | Slurm submission (teacher table, chained resume jobs, fine-tune job, GPU pinning) |
+| `kd_runs/<market1501,veri776,veriwild>/<soft_kd,hard_kd>_<p12,p8>[_ft]/` | Run outputs |
+| `kd_runs/market1501/p16_teacher/` | Earlier Market runs with the ViT-B/16 teacher (soft KD, DINO KD, and their fine-tunes) |
 
 Each run directory holds `train_log.txt`, `metrics.jsonl` (teacher + every student evaluation), `config.yaml`
 (the fully merged config, so the run can be reproduced with `--config_file` alone), `slurm_<job>.log/.err`, and the
@@ -68,7 +81,7 @@ initialisation (truncated normal 0.02).
 
 ## Shared training recipe
 
-Within a dataset, all three configs share everything outside the `KD` block: the student, the data pipeline
+Within a dataset, the KD and baseline configs share everything outside the `KD` block: the student, the data pipeline
 (TransReID's augmentation, P×K = 32×4 identity sampling), ID + soft-margin triplet losses with BNNeck, and the solver.
 The solver is set up for a ViT trained from scratch (the teachers' SGD recipe assumes ImageNet initialisation):
 AdamW, weight decay 0.05 (none on biases, norms, position embeddings and the CLS token), linear warmup then cosine,
@@ -93,94 +106,93 @@ student's ID classifier is distilled directly from the teacher's:
 with T = `KD.SOFT.TEMPERATURE` = 4 and weight 1. Teacher and student see the same augmented image. The log also
 tracks student/teacher top-1 agreement and the teacher's batch accuracy.
 
-## Recipe 2: DINO-based KD (`KD.METHOD: dino`)
+## Recipe 2: hard KD (`KD.METHOD: hard`)
 
-DINO's self-distillation ([Caron et al. 2021](https://arxiv.org/abs/2104.14294)), with the EMA teacher *backbone*
-replaced by the frozen ReID teacher, and the batch-level tools and frozen-teacher distillation setup from DINOv2
-([Oquab et al. 2023](https://arxiv.org/abs/2304.07193)):
+Hard-label distillation as in DeiT ([Touvron et al. 2021](https://arxiv.org/abs/2012.12877)), without a separate
+distillation token: the teacher's argmax identity is used as a second label for the student's ID classifier,
+alongside the ground truth:
 
-- **Prototypes (`TEACHER_HEAD: kmeans`).** Before training, the teacher embeds the whole training set (no
-  augmentation). Spherical k-means (k-means++ seeding, 30 iterations) on its L2-normalised features gives `OUT_DIM`
-  prototypes: 2048 for Market and VeRi (a few per identity), 8192 for VeRi-Wild. They are frozen and shared by both
-  branches. In DINOv2's distillation the frozen teacher keeps its trained DINO head. A ReID teacher has no such
-  head, and these centroids play that role: the teacher's scores are its features' cosines to the centroids, which
-  are meaningful from the first step.
-- **Student head.** DINO head on the student's global feature: 3-layer MLP (768→2048→2048→768), L2 normalisation,
-  cosine similarity to the prototypes. It learns to project the student's features into the teacher's feature space.
-- **Targets.** Teacher prototype scores, balanced with **Sinkhorn-Knopp** (3 iterations, all-reduced across DDP ranks)
-  at temperature 0.04 → 0.07 (linear warmup). `KD.DINO.CENTERING: centering` switches to DINO v1's EMA centering.
-- **Views.** Each image gets 2 independently augmented views (`INPUT.NUM_VIEWS`). The teacher sees both; the
-  student sees `STUDENT_VIEWS` = 1 of them. The loss averages the student view against both teacher views, i.e. the
-  same view and the other view. With 1 student view the student does the same work per step as in soft KD and the
-  baseline, so the recipes compare at equal student compute. Set `STUDENT_VIEWS: 2` for DINO's symmetric version, at
-  twice the student compute.
-- **KoLeo** ([Sablayrolles et al. 2019](https://arxiv.org/abs/1806.03198)), weight 0.1, on the student's
-  L2-normalised global feature. ReID adaptation: each sample's nearest neighbour is taken among *other* identities
-  only (`KOLEO_EXCLUDE_SAME_ID`). In a P×K batch the nearest sample is usually the same identity, and pushing it away
-  would fight the triplet loss.
+    L = L_ID + L_triplet + KD.HARD.WEIGHT · CE( z_s, argmax z_t )
 
-      L = L_ID + L_triplet + KD.DINO.WEIGHT · mean_pairs H(SK(t_j), softmax(s_i / 0.1)) + 0.1 · KoLeo(student feats)
+with weight 1 (DeiT's ½ · CE(y) + ½ · CE(y_t), scaled by 2). Teacher and student see the same augmented image. The
+log tracks the same student/teacher top-1 agreement and teacher batch accuracy as soft KD. Where the teacher's
+argmax equals the ground truth, the term is a second copy of the ID loss; it only carries information on images
+the teacher gets wrong (or identifies as a different identity) under augmentation, so `kd/teacher_acc` shows how
+much of the batch the term actually changes.
 
-`TEACHER_HEAD: ema` keeps DINO's original scheme instead: learnable prototypes (bottleneck 256), and a teacher head
-that is an EMA of the student head (momentum 0.996 → 1), with the prototypes frozen for the first epoch. With a
-frozen pretrained teacher this works poorly. The EMA head starts random and only becomes meaningful as fast as the
-student does, so the targets stay near-uniform. In a 10-epoch Market test the DINO loss only fell from 8.44 to 8.21
-(log K = 8.32), and student/teacher prototype agreement stayed around 1%. Hence the k-means default.
+## Fine-tuning after KD (`configs/KD/<dataset>/finetune.yml`)
 
-### How collapse is handled
+`MODEL.PRETRAIN_CHOICE: 'finetune'` loads a whole trained checkpoint (backbone, BNNeck and classifier) from
+`MODEL.PRETRAIN_PATH`, here the KD run's `transformer_best.pth`. Training then continues on ID + triplet loss alone
+(`KD.METHOD: none`, no teacher), with the same data pipeline and optimiser at a tenth of the KD learning rate:
 
-There are two kinds of collapse: every sample mapping to the same prototype or feature, and outputs going uniform.
-These are the guards against them:
+| Dataset   | Epochs | Warmup | Batch (global)      | LR     | Eval every |
+|-----------|--------|--------|---------------------|--------|------------|
+| Market    | 60     | 5      | 128 (1 GPU)         | 2.5e-5 | 5 epochs   |
+| VeRi-776  | 40     | 5      | 128 (1 GPU)         | 2.5e-5 | 5 epochs   |
+| VeRi-Wild | 20     | 2      | 256 (2 GPUs × 128)  | 3.5e-5 | 5 epochs   |
 
-| Risk | Guard |
-|---|---|
-| Teacher targets collapse | The teacher backbone and its prototypes are fixed, so its targets can't drift or collapse. |
-| All samples assigned to one prototype | Sinkhorn-Knopp makes every prototype receive equal total mass per (global) batch, so this is impossible by construction. A unit test shows SK spreads a deliberately collapsed input over 227 of 1024 prototypes; plain softmax puts all of them on 1. |
-| Targets go uniform | Sharp teacher temperature (0.04 → 0.07) vs. student 0.1. |
-| Student features shrink to a low-dimensional set | KoLeo spreads the student's features. |
-| Unstable start | Gradient clipping and LR warmup. |
+`slurm/kd/submit.sh` with `FINETUNE=1` queues it behind the KD chain (`afterok`), into `<KD run dir>_ft/`.
 
-Every `LOG_PERIOD` iterations the log and W&B record collapse diagnostics (`collapse/*`):
-- per-sample and batch-marginal entropy of the teacher targets and student outputs (log K = 8.32 is uniform; a
-  marginal near 0 means everything is on one prototype);
-- distinct argmax prototypes per batch;
-- `student_feat_std`, the per-dimension std of the normalised student features. About 1/√768 ≈ 0.036 when spread
-  out, near 0 when collapsed. A randomly initialised ViT starts near 0 because all images give almost the same CLS
-  feature.
+## Weights & Biases
 
-## Measured speed (MI300X, smoke tests)
+Project `transreid-kd`. Runs are named `<dataset>_<method>_<teacher>` (e.g. `veri776_hard_kd_p8`) and
+`<…>_ft` for the fine-tunes, and tagged with the dataset, `kd_<method>`, `teacher_vit_base_<p12|p8>` and, on
+fine-tunes, `finetune` and `distilled_<method>`. Each run records:
+
+- the loss: `loss_formula` (also the run's notes and a summary field), e.g.
+  `L = 1*CE(student, y) + 1*Triplet(f_student) + 1*16*KL(softmax(z_t/4) || softmax(z_s/4))`, and `loss_terms`, the
+  weight, loss and input of each term, in the run config;
+- every `LOG_PERIOD` iterations: `train/loss` (the total) and its terms `train/id_loss`, `train/triplet_loss` and
+  `train/kd_loss` (unweighted ID and triplet, weighted KD), plus `kd/soft_kl` or `kd/hard_ce`,
+  `kd/top1_agreement`, `kd/teacher_acc`, `train/acc`, `train/grad_norm` and `train/lr`;
+- every evaluation: `eval/mAP`, `eval/rank1/5/10`; at the start, `teacher/mAP` and `teacher/rank1`; at the end,
+  `best/mAP` and `best/epoch`;
+- the full merged config.
+
+## DINO KD (not in the current experiments)
+
+`KD.METHOD: dino` (DINO-style distillation to k-means prototypes of the teacher's features, with Sinkhorn-Knopp
+targets and KoLeo) is still implemented in `kd/methods.py` and `kd/losses.py`, but its configs were removed when the
+experiment plan moved to soft and hard KD. Its 200-epoch Market run with the ViT-B/16 teacher reached 31.4 mAP
+(soft KD: 37.5) and is kept under `kd_runs/market1501/p16_teacher/dino_kd/`.
+
+## Measured speed (MI300X)
+
+With the ViT-B/16 teacher (earlier smoke tests and the full Market runs):
 
 | Run | s / batch | Peak mem / GPU | Full run (incl. eval) |
 |---|---|---|---|
-| Market, 1 GPU (baseline / soft / DINO) | 0.43 / 0.47 / 0.49 | 28 GB | ~2.5–3 h |
-| VeRi-776, 1 GPU (soft / DINO) | ~1.0 / ~0.9 | 53 GB | ~9–10 h |
-| VeRi-Wild, 2 GPUs (DINO) | ~1.3 | 54 GB | ~21–22 h |
+| Market, 1 GPU (baseline / soft) | 0.43 / 0.47 | 28 GB | ~2.5–3 h |
+| VeRi-776, 1 GPU (soft) | ~1.0 | 53 GB | ~9–10 h |
+| VeRi-Wild, 2 GPUs | ~1.3 | 54 GB | ~21–22 h |
 
-`slurm/kd/submit.sh` chains 1 / 2 / 3 jobs of 24 h for Market / VeRi / VeRi-Wild. A job that starts after its run has
-finished exits immediately.
+The ViT-B/12 and especially ViT-B/8 teachers cost more per step (the B/8 teacher's forward pass sees 4× the tokens
+of the B/16). `slurm/kd/submit.sh` chains 1 / 2 / 3 jobs of 24 h for Market / VeRi / VeRi-Wild, which covers the
+B/8 teacher's runs with margin; a job that starts after its run has finished exits immediately.
 
 ## Running
 
 ```bash
-# One run = a chain of 24 h jobs that resume from checkpoint_latest.pth
-slurm/kd/submit.sh market   soft_kd
-slurm/kd/submit.sh market   dino_kd
-slurm/kd/submit.sh veri     soft_kd
-slurm/kd/submit.sh veri     dino_kd
-slurm/kd/submit.sh veriwild soft_kd      # 2-GPU DDP
-slurm/kd/submit.sh veriwild dino_kd
-slurm/kd/submit.sh market   baseline     # optional no-KD reference, same for veri / veriwild
+# One run = a chain of 24 h jobs that resume from checkpoint_latest.pth. FINETUNE=1 adds the fine-tune job.
+FINETUNE=1 slurm/kd/submit.sh market   soft_kd p12
+FINETUNE=1 slurm/kd/submit.sh market   soft_kd p8
+FINETUNE=1 slurm/kd/submit.sh market   hard_kd p12
+FINETUNE=1 slurm/kd/submit.sh market   hard_kd p8
+# ... the same for veri and veriwild (veriwild runs 2-GPU DDP)
 
-# KD, then fine-tune the distilled transformer_best.pth without KD (configs/KD/Market/finetune.yml: 60 epochs,
-# LR 2.5e-5) into kd_runs/market1501/<method>_ft/. W&B runs: market1501_<method>, market1501_<method>_ft
-FINETUNE=1 slurm/kd/submit.sh market dino_kd
+# Wait for another job first, e.g. the last job of a teacher's training chain
+AFTER=afterany:1710 FINETUNE=1 slurm/kd/submit.sh veriwild soft_kd p8
+
+slurm/kd/submit.sh market baseline       # optional no-KD reference, same for veri / veriwild
 
 # Interactive / custom (any config key can be overridden on the command line)
 srun --gres=gpu:1 --cpus-per-task=16 --mem=64G --partition=debug \
-     bash slurm/kd/train_kd.sh configs/KD/Market/dino_kd.yml KD.DINO.KOLEO_WEIGHT 0.0
+     bash slurm/kd/train_kd.sh configs/KD/Market/soft_kd.yml KD.TEACHER.CONFIG configs/Market/vit_base_p8.yml \
+     KD.TEACHER.WEIGHT /mnt/data/ishant/TransReID/logs/market_vit_base_p8/transformer_best.pth KD.SOFT.TEMPERATURE 2.0
 
 # Evaluate a trained student
-python test.py --config_file configs/KD/Market/soft_kd.yml TEST.WEIGHT kd_runs/market1501/soft_kd/transformer_best.pth
+python test.py --config_file configs/KD/Market/soft_kd.yml TEST.WEIGHT kd_runs/market1501/soft_kd_p8_ft/transformer_best.pth
 ```
 
 ## Reproducibility
@@ -188,7 +200,7 @@ python test.py --config_file configs/KD/Market/soft_kd.yml TEST.WEIGHT kd_runs/m
 - `config.yaml` in each run directory is the complete merged config. The log records the git commit
   (flagging uncommitted changes) and the teacher checkpoint's sha256.
 - Seeds are fixed (`SOLVER.SEED`, offset by rank under DDP so ranks draw different augmentations). Resuming restores
-  the model, KD state (EMA head, centering), optimizer, AMP scaler and all RNG states, so an interrupted run continues
+  the model, KD state, optimizer, AMP scaler and all RNG states, so an interrupted run continues
   the same way.
 - GPU training is not bitwise deterministic: `grid_sample`'s backward pass and some MIOpen kernels use atomics.
   Expect run-to-run differences in the last digit of mAP.

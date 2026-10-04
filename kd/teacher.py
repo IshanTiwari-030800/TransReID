@@ -1,5 +1,6 @@
 import hashlib
 import logging
+import os
 
 import torch
 import torch.nn as nn
@@ -54,6 +55,14 @@ def build_teacher(cfg, num_classes, camera_num, view_num):
     if list(tcfg.INPUT.PIXEL_MEAN) != list(cfg.INPUT.PIXEL_MEAN) or \
             list(tcfg.INPUT.PIXEL_STD) != list(cfg.INPUT.PIXEL_STD):
         raise ValueError('teacher and student use different input normalisation')
+
+    ckpt = os.path.join(os.path.dirname(cfg.KD.TEACHER.WEIGHT), 'checkpoint_latest.pth')
+    if cfg.KD.TEACHER.EPOCHS > 0 and os.path.exists(ckpt):
+        done = torch.load(ckpt, map_location='cpu', weights_only=False)['epoch']
+        if done < cfg.KD.TEACHER.EPOCHS:
+            raise RuntimeError('teacher {} has trained {} of {} epochs (KD.TEACHER.EPOCHS); is it still running?'.format(
+                os.path.dirname(cfg.KD.TEACHER.WEIGHT), done, cfg.KD.TEACHER.EPOCHS))
+        logger.info('Teacher training finished: {} epochs (KD.TEACHER.EPOCHS {})'.format(done, cfg.KD.TEACHER.EPOCHS))
 
     model = make_model(tcfg, num_class=num_classes, camera_num=camera_num, view_num=view_num)
     state = torch.load(cfg.KD.TEACHER.WEIGHT, map_location='cpu')

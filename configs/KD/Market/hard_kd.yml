@@ -1,7 +1,7 @@
-# DINO KD: ID + triplet loss + DINO cross-entropy to the teacher's Sinkhorn-Knopp-balanced assignments to
-# frozen prototypes (k-means of the teacher's features) + KoLeo on the student's global feature.
-# Student: deformable ViT-Base/8, randomly initialised. Teacher: the ViT-Base/16 trained on this dataset.
-# Everything outside KD is identical across baseline.yml / soft_kd.yml / dino_kd.yml for this dataset.
+# Hard KD (DeiT-style): ID + triplet loss + cross-entropy against the teacher's argmax identity.
+# Student: deformable ViT-Base/8, randomly initialised. Teacher: the ViT-Base/12 or ViT-Base/8 trained on
+# this dataset (KD.TEACHER, set per run by slurm/kd/submit.sh).
+# Everything outside KD is identical across baseline.yml / soft_kd.yml / hard_kd.yml for this dataset.
 MODEL:
   PRETRAIN_CHOICE: 'scratch'
   PRETRAIN_PATH: ''
@@ -30,7 +30,7 @@ INPUT:
   PADDING: 10
   PIXEL_MEAN: [0.5, 0.5, 0.5]
   PIXEL_STD: [0.5, 0.5, 0.5]
-  NUM_VIEWS: 2
+  NUM_VIEWS: 1
 
 DATASETS:
   NAMES: ('market1501')
@@ -62,28 +62,16 @@ TEST:
   FEAT_NORM: 'yes'
 
 KD:
-  METHOD: 'dino'
+  METHOD: 'hard'
   TEACHER:
-    CONFIG: 'configs/Market/vit_base_p16_control.yml'
-    WEIGHT: '/mnt/data/ishant/TransReID/logs/market_vit_base_p16_control/transformer_best.pth'
-  DINO:
+    # Set per run by slurm/kd/submit.sh: configs/<dataset>/vit_base_p{12,8}.yml and its transformer_best.pth
+    CONFIG: ''
+    WEIGHT: ''
+    EPOCHS: 100
+  HARD:
     WEIGHT: 1.0
-    TEACHER_HEAD: 'kmeans'
-    KMEANS_ITERS: 30
-    OUT_DIM: 2048
-    HIDDEN_DIM: 2048
-    STUDENT_TEMP: 0.1
-    TEACHER_TEMP: 0.07
-    WARMUP_TEACHER_TEMP: 0.04
-    WARMUP_TEACHER_TEMP_EPOCHS: 30
-    CENTERING: 'sinkhorn_knopp'
-    SK_ITERS: 3
-    STUDENT_VIEWS: 1
-    SAME_VIEW_PAIRS: True
-    KOLEO_WEIGHT: 0.1
-    KOLEO_EXCLUDE_SAME_ID: True
 
 WANDB:
   PROJECT: 'transreid-kd'
 
-OUTPUT_DIR: 'kd_runs/market1501/dino_kd'
+OUTPUT_DIR: 'kd_runs/market1501/hard_kd'

@@ -1,6 +1,6 @@
-# No KD: the student trains on ID + triplet loss only (reference point for the two KD recipes).
-# Student: deformable ViT-Base/8, randomly initialised. Teacher: the ViT-Base/16 trained on this dataset.
-# Everything outside KD is identical across baseline.yml / soft_kd.yml / dino_kd.yml for this dataset.
+# No KD: the student trains on ID + triplet loss only (reference point for the KD recipes).
+# Student: deformable ViT-Base/8, randomly initialised. No teacher.
+# Everything outside KD is identical across baseline.yml / soft_kd.yml / hard_kd.yml for this dataset.
 MODEL:
   PRETRAIN_CHOICE: 'scratch'
   PRETRAIN_PATH: ''

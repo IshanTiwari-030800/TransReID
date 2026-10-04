@@ -19,8 +19,8 @@ import torch.distributed as dist
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .losses import (DINOHead, EMACentering, dino_cross_entropy, entropy, koleo_loss, sinkhorn_knopp,
-                     soft_kd_loss)
+from .losses import (DINOHead, EMACentering, dino_cross_entropy, entropy, hard_kd_loss, koleo_loss,
+                     sinkhorn_knopp, soft_kd_loss)
 from .prototypes import kmeans_prototypes
 
 
@@ -75,6 +75,24 @@ class SoftKD(KDMethod):
                 stats['kd/top1_agreement'] = (s_out['score'].argmax(1) == t_out['logits'].argmax(1)).float().mean()
                 stats['kd/teacher_acc'] = (t_out['logits'].argmax(1) == labels).float().mean()
         return self.weight * kl, stats
+
+
+class HardKD(KDMethod):
+    student_views = 1
+    teacher_views = 1
+
+    def __init__(self, cfg):
+        super().__init__()
+        self.weight = cfg.KD.HARD.WEIGHT
+
+    def forward(self, s_out, t_out, labels, epoch, with_stats=False):
+        ce = hard_kd_loss(s_out['score'], t_out['logits'])
+        stats = {'kd/hard_ce': ce.detach()}
+        if with_stats:
+            with torch.no_grad():
+                stats['kd/top1_agreement'] = (s_out['score'].argmax(1) == t_out['logits'].argmax(1)).float().mean()
+                stats['kd/teacher_acc'] = (t_out['logits'].argmax(1) == labels).float().mean()
+        return self.weight * ce, stats
 
 
 class DINOKD(KDMethod):
@@ -226,9 +244,42 @@ def build_kd(cfg, student, iters_per_epoch):
         return student, NoKD()
     if method == 'soft':
         return student, SoftKD(cfg)
+    if method == 'hard':
+        return student, HardKD(cfg)
     if method == 'dino':
         # With k-means prototypes the head projects into the teacher's feature space (ViT-B: 768-d, as the student).
         bottleneck = student.in_planes if cfg.KD.DINO.TEACHER_HEAD == 'kmeans' else cfg.KD.DINO.BOTTLENECK_DIM
         head = DINOHead(student.in_planes, cfg.KD.DINO.OUT_DIM, cfg.KD.DINO.HIDDEN_DIM, bottleneck)
         return StudentWithHead(student, head), DINOKD(cfg, head, iters_per_epoch)
-    raise ValueError('KD.METHOD must be none, soft or dino, got ' + method)
+    raise ValueError('KD.METHOD must be none, soft, hard or dino, got ' + method)
+
+
+def describe_loss(cfg):
+    """The training loss as a formula plus its terms and weights, for the log and the W&B run config."""
+    smooth = cfg.MODEL.IF_LABELSMOOTH == 'on'
+    terms = {
+        'id': {'weight': cfg.MODEL.ID_LOSS_WEIGHT,
+               'loss': 'label-smoothed cross-entropy' if smooth else 'cross-entropy',
+               'on': 'student BNNeck classifier logits vs ground-truth identity'},
+        'triplet': {'weight': cfg.MODEL.TRIPLET_LOSS_WEIGHT,
+                    'loss': 'batch-hard triplet, ' + ('soft margin' if cfg.MODEL.NO_MARGIN
+                                                      else 'margin {}'.format(cfg.SOLVER.MARGIN)),
+                    'on': 'student pre-BNNeck global feature'},
+    }
+    parts = ['{:g}*{}(student, y)'.format(cfg.MODEL.ID_LOSS_WEIGHT, 'LS-CE' if smooth else 'CE'),
+             '{:g}*Triplet(f_student)'.format(cfg.MODEL.TRIPLET_LOSS_WEIGHT)]
+    method = cfg.KD.METHOD
+    if method == 'soft':
+        T = cfg.KD.SOFT.TEMPERATURE
+        terms['kd'] = {'weight': cfg.KD.SOFT.WEIGHT, 'loss': 'T^2 * KL(teacher || student), T={:g}'.format(T),
+                       'on': 'temperature-softened ID logits of teacher and student'}
+        parts.append('{:g}*{:g}*KL(softmax(z_t/{:g}) || softmax(z_s/{:g}))'.format(cfg.KD.SOFT.WEIGHT, T * T, T, T))
+    elif method == 'hard':
+        terms['kd'] = {'weight': cfg.KD.HARD.WEIGHT, 'loss': 'cross-entropy',
+                       'on': 'student ID logits vs teacher argmax identity'}
+        parts.append('{:g}*CE(student, argmax z_t)'.format(cfg.KD.HARD.WEIGHT))
+    elif method == 'dino':
+        terms['kd'] = {'weight': cfg.KD.DINO.WEIGHT, 'loss': 'DINO cross-entropy + {:g}*KoLeo'.format(
+            cfg.KD.DINO.KOLEO_WEIGHT), 'on': 'student DINO head vs teacher prototype assignments'}
+        parts.append('{:g}*DINO + {:g}*KoLeo'.format(cfg.KD.DINO.WEIGHT, cfg.KD.DINO.KOLEO_WEIGHT))
+    return 'L = ' + ' + '.join(parts), terms

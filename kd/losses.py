@@ -28,6 +28,45 @@ def soft_kd_loss(student_logits, teacher_logits, temperature):
 
 
 # --------------------------------------------------------------------------------------------------------------
+# Hard KD
+# --------------------------------------------------------------------------------------------------------------
+
+def hard_kd_loss(student_logits, teacher_logits):
+    """Hard-label distillation (Touvron et al. 2021, DeiT): cross-entropy of the student's ID logits against the
+    teacher's argmax identity, used as a label alongside the ground truth."""
+    return F.cross_entropy(student_logits.float(), teacher_logits.argmax(dim=-1))
+
+
+# --------------------------------------------------------------------------------------------------------------
+# ReID losses (every recipe)
+# --------------------------------------------------------------------------------------------------------------
+
+class ReIDLoss(nn.Module):
+    """TransReID's ID + triplet loss for a single global feature, returning the terms separately for logging.
+
+    forward(score, feat, target) -> (MODEL.ID_LOSS_WEIGHT * id + MODEL.TRIPLET_LOSS_WEIGHT * triplet,
+                                     {'id': id, 'triplet': triplet})   (terms unweighted, detached)
+    ID: cross-entropy on the BNNeck classifier logits (label-smoothed if MODEL.IF_LABELSMOOTH is 'on').
+    Triplet: batch-hard on the pre-BNNeck feature, soft margin if MODEL.NO_MARGIN else margin SOLVER.MARGIN.
+    """
+    def __init__(self, cfg, num_classes):
+        super().__init__()
+        from loss.softmax_loss import CrossEntropyLabelSmooth
+        from loss.triplet_loss import TripletLoss
+        self.id_weight = cfg.MODEL.ID_LOSS_WEIGHT
+        self.triplet_weight = cfg.MODEL.TRIPLET_LOSS_WEIGHT
+        self.xent = CrossEntropyLabelSmooth(num_classes=num_classes) if cfg.MODEL.IF_LABELSMOOTH == 'on' \
+            else nn.CrossEntropyLoss()
+        self.triplet = TripletLoss() if cfg.MODEL.NO_MARGIN else TripletLoss(cfg.SOLVER.MARGIN)
+
+    def forward(self, score, feat, target):
+        id_loss = self.xent(score, target)
+        tri_loss = self.triplet(feat, target)[0]
+        total = self.id_weight * id_loss + self.triplet_weight * tri_loss
+        return total, {'id': id_loss.detach(), 'triplet': tri_loss.detach()}
+
+
+# --------------------------------------------------------------------------------------------------------------
 # DINO
 # --------------------------------------------------------------------------------------------------------------
 

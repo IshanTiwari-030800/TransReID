@@ -217,12 +217,14 @@ _C.WANDB.PROJECT = "transreid"
 _C.WANDB.ENABLED = True
 # Run name; empty uses the basename of OUTPUT_DIR
 _C.WANDB.NAME = ''
+# Extra run tags (train_kd.py), e.g. ['teacher_vit_base_p8'] on a fine-tuning run to record the distilled student's teacher
+_C.WANDB.TAGS = []
 
 # ---------------------------------------------------------------------------- #
 # Knowledge distillation (train_kd.py). See kd/README.md.
 # ---------------------------------------------------------------------------- #
 _C.KD = CN()
-# 'none' (student trained on ID + triplet only), 'soft' or 'dino'
+# 'none' (student trained on ID + triplet only), 'soft', 'hard' or 'dino'
 _C.KD.METHOD = 'none'
 
 _C.KD.TEACHER = CN()
@@ -231,11 +233,18 @@ _C.KD.TEACHER.CONFIG = ''
 _C.KD.TEACHER.WEIGHT = ''
 # Evaluate the teacher on the val set before training, to confirm the weights loaded correctly
 _C.KD.TEACHER.EVAL_AT_START = True
+# Epochs the teacher was trained for. When > 0 and a checkpoint_latest.pth sits next to KD.TEACHER.WEIGHT, the run
+# refuses to start unless that checkpoint has reached this epoch (guards against distilling a teacher mid-training).
+_C.KD.TEACHER.EPOCHS = 0
 
 # Soft KD (Hinton et al.): KL between temperature-softened teacher and student ID logits
 _C.KD.SOFT = CN()
 _C.KD.SOFT.TEMPERATURE = 4.0
 _C.KD.SOFT.WEIGHT = 1.0
+
+# Hard KD: KD.HARD.WEIGHT * cross-entropy of the student's ID logits against the teacher's argmax identity
+_C.KD.HARD = CN()
+_C.KD.HARD.WEIGHT = 1.0
 
 # DINO-style KD: frozen teacher backbone + EMA projection head gives prototype assignments the student matches
 _C.KD.DINO = CN()
