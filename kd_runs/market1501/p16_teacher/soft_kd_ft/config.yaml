@@ -1,0 +1,136 @@
+DATALOADER:
+  NUM_INSTANCE: 4
+  NUM_WORKERS: 8
+  SAMPLER: softmax_triplet
+DATASETS:
+  NAMES: market1501
+  ROOT_DIR: /mnt/data/ishant/datasets/
+INPUT:
+  NUM_VIEWS: 1
+  PADDING: 10
+  PIXEL_MEAN:
+  - 0.5
+  - 0.5
+  - 0.5
+  PIXEL_STD:
+  - 0.5
+  - 0.5
+  - 0.5
+  PROB: 0.5
+  RE_PROB: 0.5
+  SIZE_TEST:
+  - 256
+  - 128
+  SIZE_TRAIN:
+  - 256
+  - 128
+KD:
+  DINO:
+    BOTTLENECK_DIM: 256
+    CENTERING: sinkhorn_knopp
+    CENTER_MOMENTUM: 0.9
+    FREEZE_LAST_LAYER_EPOCHS: 1
+    HEAD_MOMENTUM: 0.996
+    HIDDEN_DIM: 2048
+    KMEANS_ITERS: 30
+    KOLEO_EXCLUDE_SAME_ID: true
+    KOLEO_WEIGHT: 0.1
+    OUT_DIM: 4096
+    SAME_VIEW_PAIRS: true
+    SK_ITERS: 3
+    STUDENT_TEMP: 0.1
+    STUDENT_VIEWS: 1
+    TEACHER_HEAD: kmeans
+    TEACHER_TEMP: 0.07
+    WARMUP_TEACHER_TEMP: 0.04
+    WARMUP_TEACHER_TEMP_EPOCHS: 30
+    WEIGHT: 1.0
+  METHOD: none
+  SOFT:
+    TEMPERATURE: 4.0
+    WEIGHT: 1.0
+  TEACHER:
+    CONFIG: ''
+    EVAL_AT_START: true
+    WEIGHT: ''
+MODEL:
+  ATT_DROP_RATE: 0.0
+  COS_LAYER: false
+  DEFORM:
+    BLOCKS: []
+    DOWNSAMPLE: 2
+    GROUPS: 4
+    KERNEL: 5
+    OFFSET_RANGE: 2.0
+  DEVICE: cuda
+  DEVICE_ID: '0'
+  DEVIDE_LENGTH: 4
+  DIST_TRAIN: false
+  DROP_OUT: 0.0
+  DROP_PATH: 0.1
+  GRAD_CHECKPOINT: false
+  ID_LOSS_TYPE: softmax
+  ID_LOSS_WEIGHT: 1.0
+  IF_LABELSMOOTH: 'off'
+  IF_WITH_CENTER: 'no'
+  JPM: false
+  LAST_STRIDE: 1
+  METRIC_LOSS_TYPE: triplet
+  NAME: transformer
+  NECK: bnneck
+  NO_MARGIN: true
+  PRETRAIN_CHOICE: finetune
+  PRETRAIN_PATH: kd_runs/market1501/soft_kd/transformer_best.pth
+  RE_ARRANGE: true
+  SHIFT_NUM: 5
+  SHUFFLE_GROUP: 2
+  SIE_CAMERA: false
+  SIE_COE: 3.0
+  SIE_VIEW: false
+  STRIDE_SIZE:
+  - 8
+  - 8
+  TRANSFORMER_TYPE: deformable_vit_base_patch8_TransReID
+  TRIPLET_LOSS_WEIGHT: 1.0
+OUTPUT_DIR: kd_runs/market1501/soft_kd_ft
+SOLVER:
+  BASE_LR: 2.5e-05
+  BIAS_LR_FACTOR: 1
+  CENTER_LOSS_WEIGHT: 0.0005
+  CENTER_LR: 0.5
+  CHECKPOINT_PERIOD: 10
+  CLIP_GRAD: 3.0
+  COSINE_MARGIN: 0.5
+  COSINE_SCALE: 30
+  EVAL_PERIOD: 5
+  GAMMA: 0.1
+  IMS_PER_BATCH: 128
+  LARGE_FC_LR: false
+  LOG_PERIOD: 50
+  MARGIN: 0.3
+  MAX_EPOCHS: 60
+  MAX_ITERS_PER_EPOCH: 0
+  MOMENTUM: 0.9
+  OPTIMIZER_NAME: AdamW
+  RESUME: true
+  SEED: 1234
+  STEPS:
+  - 40
+  - 70
+  WARMUP_EPOCHS: 5
+  WARMUP_FACTOR: 0.01
+  WARMUP_METHOD: linear
+  WEIGHT_DECAY: 0.05
+  WEIGHT_DECAY_BIAS: 0.0005
+TEST:
+  DIST_MAT: dist_mat.npy
+  EVAL: true
+  FEAT_NORM: 'yes'
+  IMS_PER_BATCH: 256
+  NECK_FEAT: before
+  RE_RANKING: false
+  WEIGHT: ''
+WANDB:
+  ENABLED: true
+  NAME: market1501_soft_kd_ft
+  PROJECT: transreid-kd

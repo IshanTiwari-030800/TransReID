@@ -1,0 +1,632 @@
+2026-10-04 14:54:56,009 transreid INFO: Saving model in the path :kd_runs/market1501/dino_kd
+2026-10-04 14:54:56,009 transreid INFO: Namespace(config_file='configs/KD/Market/dino_kd.yml', opts=['SOLVER.RESUME', 'True', 'WANDB.NAME', 'market1501_dino_kd'], local_rank=0)
+2026-10-04 14:54:56,016 transreid INFO: Code revision: 686121f14f4e9913adc37dfe413e68d9a001443e (with uncommitted changes)
+2026-10-04 14:54:56,016 transreid INFO: Loaded configuration file configs/KD/Market/dino_kd.yml
+2026-10-04 14:54:56,016 transreid INFO: Running with config:
+DATALOADER:
+  NUM_INSTANCE: 4
+  NUM_WORKERS: 8
+  SAMPLER: softmax_triplet
+DATASETS:
+  NAMES: market1501
+  ROOT_DIR: /mnt/data/ishant/datasets/
+INPUT:
+  NUM_VIEWS: 2
+  PADDING: 10
+  PIXEL_MEAN: [0.5, 0.5, 0.5]
+  PIXEL_STD: [0.5, 0.5, 0.5]
+  PROB: 0.5
+  RE_PROB: 0.5
+  SIZE_TEST: [256, 128]
+  SIZE_TRAIN: [256, 128]
+KD:
+  DINO:
+    BOTTLENECK_DIM: 256
+    CENTERING: sinkhorn_knopp
+    CENTER_MOMENTUM: 0.9
+    FREEZE_LAST_LAYER_EPOCHS: 1
+    HEAD_MOMENTUM: 0.996
+    HIDDEN_DIM: 2048
+    KMEANS_ITERS: 30
+    KOLEO_EXCLUDE_SAME_ID: True
+    KOLEO_WEIGHT: 0.1
+    OUT_DIM: 2048
+    SAME_VIEW_PAIRS: True
+    SK_ITERS: 3
+    STUDENT_TEMP: 0.1
+    STUDENT_VIEWS: 1
+    TEACHER_HEAD: kmeans
+    TEACHER_TEMP: 0.07
+    WARMUP_TEACHER_TEMP: 0.04
+    WARMUP_TEACHER_TEMP_EPOCHS: 30
+    WEIGHT: 1.0
+  METHOD: dino
+  SOFT:
+    TEMPERATURE: 4.0
+    WEIGHT: 1.0
+  TEACHER:
+    CONFIG: configs/Market/vit_base_p16_control.yml
+    EVAL_AT_START: True
+    WEIGHT: /mnt/data/ishant/TransReID/logs/market_vit_base_p16_control/transformer_best.pth
+MODEL:
+  ATT_DROP_RATE: 0.0
+  COS_LAYER: False
+  DEFORM:
+    BLOCKS: []
+    DOWNSAMPLE: 2
+    GROUPS: 4
+    KERNEL: 5
+    OFFSET_RANGE: 2.0
+  DEVICE: cuda
+  DEVICE_ID: 0
+  DEVIDE_LENGTH: 4
+  DIST_TRAIN: False
+  DROP_OUT: 0.0
+  DROP_PATH: 0.1
+  GRAD_CHECKPOINT: False
+  ID_LOSS_TYPE: softmax
+  ID_LOSS_WEIGHT: 1.0
+  IF_LABELSMOOTH: off
+  IF_WITH_CENTER: no
+  JPM: False
+  LAST_STRIDE: 1
+  METRIC_LOSS_TYPE: triplet
+  NAME: transformer
+  NECK: bnneck
+  NO_MARGIN: True
+  PRETRAIN_CHOICE: scratch
+  PRETRAIN_PATH: 
+  RE_ARRANGE: True
+  SHIFT_NUM: 5
+  SHUFFLE_GROUP: 2
+  SIE_CAMERA: False
+  SIE_COE: 3.0
+  SIE_VIEW: False
+  STRIDE_SIZE: [8, 8]
+  TRANSFORMER_TYPE: deformable_vit_base_patch8_TransReID
+  TRIPLET_LOSS_WEIGHT: 1.0
+OUTPUT_DIR: kd_runs/market1501/dino_kd
+SOLVER:
+  BASE_LR: 0.00025
+  BIAS_LR_FACTOR: 1
+  CENTER_LOSS_WEIGHT: 0.0005
+  CENTER_LR: 0.5
+  CHECKPOINT_PERIOD: 10
+  CLIP_GRAD: 3.0
+  COSINE_MARGIN: 0.5
+  COSINE_SCALE: 30
+  EVAL_PERIOD: 10
+  GAMMA: 0.1
+  IMS_PER_BATCH: 128
+  LARGE_FC_LR: False
+  LOG_PERIOD: 50
+  MARGIN: 0.3
+  MAX_EPOCHS: 200
+  MAX_ITERS_PER_EPOCH: 0
+  MOMENTUM: 0.9
+  OPTIMIZER_NAME: AdamW
+  RESUME: True
+  SEED: 1234
+  STEPS: (40, 70)
+  WARMUP_EPOCHS: 10
+  WARMUP_FACTOR: 0.01
+  WARMUP_METHOD: linear
+  WEIGHT_DECAY: 0.05
+  WEIGHT_DECAY_BIAS: 0.0005
+TEST:
+  DIST_MAT: dist_mat.npy
+  EVAL: True
+  FEAT_NORM: yes
+  IMS_PER_BATCH: 256
+  NECK_FEAT: before
+  RE_RANKING: False
+  WEIGHT: 
+WANDB:
+  ENABLED: True
+  NAME: market1501_dino_kd
+  PROJECT: transreid-kd
+2026-10-04 14:55:00,606 transreid.train INFO: Teacher: vit_base_patch16_224_TransReID from /mnt/data/ishant/TransReID/logs/market_vit_base_p16_control/transformer_best.pth (sha256 5735e77dd4b0015ae4fe3ff061e217a1ad8cc00a802e443c5725882543aa14e3)
+2026-10-04 14:55:00,703 transreid INFO: Student: deformable_vit_base_patch8_TransReID (95.9M params incl. KD head), initialised from: random
+2026-10-04 14:55:02,234 transreid.train INFO: SOLVER.RESUME is on but kd_runs/market1501/dino_kd/checkpoint_latest.pth does not exist; starting from scratch
+2026-10-04 14:55:36,746 transreid.train INFO: Teacher on val: mAP 87.3%, Rank-1 94.6%, Rank-5 98.3%
+2026-10-04 14:55:42,298 transreid.train INFO: DINO prototypes: spherical k-means of 12936 teacher features into 2048 clusters (30 iters), mean cosine to centroid 0.924
+2026-10-04 14:55:42,300 transreid.train INFO: start training: KD method dino, student sees 1 view(s), teacher sees 2
+2026-10-04 14:56:08,991 transreid.train INFO: Epoch[1] Iteration[50/93] Loss: 16.632 (reid 8.750, kd 7.882), Acc: 0.005, Grad: 10.00, Base Lr: 2.72e-05 | dino 7.571, teacher_temp 0.04, koleo 3.112, teacher_entropy 5.118, teacher_marginal_entropy 7.623, student_entropy 7.461, student_marginal_entropy 7.594, student_prototypes_used 40, teacher_prototypes_used 232, student_feat_std 0.001894, student_teacher_proto_agreement 0.007812
+2026-10-04 14:56:28,404 transreid.train INFO: Epoch 1 done. Time per batch: 0.496[s] Speed: 258.2[samples/s] Peak mem: 27.9GB
+2026-10-04 14:56:55,976 transreid.train INFO: Epoch[2] Iteration[50/93] Loss: 15.277 (reid 7.542, kd 7.734), Acc: 0.019, Grad: 16.03, Base Lr: 5.20e-05 | dino 7.417, teacher_temp 0.041, koleo 3.176, teacher_entropy 5.156, teacher_marginal_entropy 7.624, student_entropy 7.336, student_marginal_entropy 7.544, student_prototypes_used 61, teacher_prototypes_used 230, student_feat_std 0.00214, student_teacher_proto_agreement 0.007812
+2026-10-04 14:57:15,914 transreid.train INFO: Epoch 2 done. Time per batch: 0.497[s] Speed: 257.7[samples/s] Peak mem: 27.9GB
+2026-10-04 14:57:44,768 transreid.train INFO: Epoch[3] Iteration[50/93] Loss: 14.734 (reid 7.206, kd 7.528), Acc: 0.034, Grad: 21.95, Base Lr: 7.67e-05 | dino 7.242, teacher_temp 0.042, koleo 2.855, teacher_entropy 5.198, teacher_marginal_entropy 7.624, student_entropy 7.231, student_marginal_entropy 7.518, student_prototypes_used 78, teacher_prototypes_used 230, student_feat_std 0.002555, student_teacher_proto_agreement 0.007812
+2026-10-04 14:58:04,178 transreid.train INFO: Epoch 3 done. Time per batch: 0.492[s] Speed: 260.2[samples/s] Peak mem: 27.9GB
+2026-10-04 14:58:33,270 transreid.train INFO: Epoch[4] Iteration[50/93] Loss: 14.153 (reid 6.791, kd 7.363), Acc: 0.056, Grad: 20.38, Base Lr: 1.02e-04 | dino 7.087, teacher_temp 0.043, koleo 2.753, teacher_entropy 5.21, teacher_marginal_entropy 7.624, student_entropy 7.131, student_marginal_entropy 7.513, student_prototypes_used 78, teacher_prototypes_used 231, student_feat_std 0.002823, student_teacher_proto_agreement 0.03125
+2026-10-04 14:58:52,762 transreid.train INFO: Epoch 4 done. Time per batch: 0.493[s] Speed: 259.6[samples/s] Peak mem: 27.9GB
+2026-10-04 14:59:21,815 transreid.train INFO: Epoch[5] Iteration[50/93] Loss: 13.675 (reid 6.340, kd 7.334), Acc: 0.075, Grad: 18.62, Base Lr: 1.26e-04 | dino 7.063, teacher_temp 0.044, koleo 2.716, teacher_entropy 5.272, teacher_marginal_entropy 7.623, student_entropy 7.009, student_marginal_entropy 7.548, student_prototypes_used 80, teacher_prototypes_used 221, student_feat_std 0.003233, student_teacher_proto_agreement 0.03906
+2026-10-04 14:59:41,230 transreid.train INFO: Epoch 5 done. Time per batch: 0.491[s] Speed: 260.5[samples/s] Peak mem: 27.9GB
+2026-10-04 15:00:10,116 transreid.train INFO: Epoch[6] Iteration[50/93] Loss: 12.995 (reid 5.752, kd 7.243), Acc: 0.118, Grad: 18.00, Base Lr: 1.51e-04 | dino 6.975, teacher_temp 0.045, koleo 2.676, teacher_entropy 5.342, teacher_marginal_entropy 7.624, student_entropy 6.922, student_marginal_entropy 7.519, student_prototypes_used 83, teacher_prototypes_used 220, student_feat_std 0.003244, student_teacher_proto_agreement 0.02344
+2026-10-04 15:00:30,068 transreid.train INFO: Epoch 6 done. Time per batch: 0.497[s] Speed: 257.7[samples/s] Peak mem: 27.9GB
+2026-10-04 15:00:58,927 transreid.train INFO: Epoch[7] Iteration[50/93] Loss: 12.413 (reid 5.199, kd 7.214), Acc: 0.176, Grad: 16.91, Base Lr: 1.76e-04 | dino 6.952, teacher_temp 0.046, koleo 2.624, teacher_entropy 5.368, teacher_marginal_entropy 7.624, student_entropy 6.915, student_marginal_entropy 7.492, student_prototypes_used 83, teacher_prototypes_used 223, student_feat_std 0.003535, student_teacher_proto_agreement 0.04688
+2026-10-04 15:01:18,396 transreid.train INFO: Epoch 7 done. Time per batch: 0.492[s] Speed: 260.0[samples/s] Peak mem: 27.9GB
+2026-10-04 15:01:47,252 transreid.train INFO: Epoch[8] Iteration[50/93] Loss: 11.874 (reid 4.720, kd 7.154), Acc: 0.233, Grad: 17.38, Base Lr: 2.00e-04 | dino 6.897, teacher_temp 0.047, koleo 2.57, teacher_entropy 5.382, teacher_marginal_entropy 7.624, student_entropy 6.811, student_marginal_entropy 7.538, student_prototypes_used 90, teacher_prototypes_used 218, student_feat_std 0.003749, student_teacher_proto_agreement 0.04688
+2026-10-04 15:02:07,174 transreid.train INFO: Epoch 8 done. Time per batch: 0.498[s] Speed: 256.9[samples/s] Peak mem: 27.9GB
+2026-10-04 15:02:36,020 transreid.train INFO: Epoch[9] Iteration[50/93] Loss: 11.388 (reid 4.267, kd 7.120), Acc: 0.297, Grad: 16.65, Base Lr: 2.25e-04 | dino 6.87, teacher_temp 0.048, koleo 2.508, teacher_entropy 5.461, teacher_marginal_entropy 7.624, student_entropy 6.812, student_marginal_entropy 7.51, student_prototypes_used 88, teacher_prototypes_used 217, student_feat_std 0.003886, student_teacher_proto_agreement 0.05469
+2026-10-04 15:02:55,534 transreid.train INFO: Epoch 9 done. Time per batch: 0.493[s] Speed: 259.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:03:24,342 transreid.train INFO: Epoch[10] Iteration[50/93] Loss: 11.095 (reid 3.956, kd 7.139), Acc: 0.340, Grad: 18.08, Base Lr: 2.48e-04 | dino 6.896, teacher_temp 0.049, koleo 2.427, teacher_entropy 5.466, teacher_marginal_entropy 7.624, student_entropy 6.936, student_marginal_entropy 7.5, student_prototypes_used 90, teacher_prototypes_used 215, student_feat_std 0.004002, student_teacher_proto_agreement 0.02344
+2026-10-04 15:03:44,354 transreid.train INFO: Epoch 10 done. Time per batch: 0.499[s] Speed: 256.6[samples/s] Peak mem: 27.9GB
+2026-10-04 15:04:20,881 transreid.train INFO: Validation Results - Epoch: 10
+2026-10-04 15:04:20,882 transreid.train INFO: mAP: 22.4%
+2026-10-04 15:04:20,882 transreid.train INFO: CMC curve, Rank-1  :38.4%
+2026-10-04 15:04:20,882 transreid.train INFO: CMC curve, Rank-5  :61.8%
+2026-10-04 15:04:20,882 transreid.train INFO: CMC curve, Rank-10 :72.4%
+2026-10-04 15:04:21,195 transreid.train INFO: New best eval mAP: 22.4% (epoch 10) -> saved transformer_best.pth
+2026-10-04 15:04:49,560 transreid.train INFO: Epoch[11] Iteration[50/93] Loss: 10.706 (reid 3.609, kd 7.097), Acc: 0.406, Grad: 16.26, Base Lr: 2.48e-04 | dino 6.857, teacher_temp 0.05, koleo 2.399, teacher_entropy 5.639, teacher_marginal_entropy 7.624, student_entropy 6.878, student_marginal_entropy 7.531, student_prototypes_used 76, teacher_prototypes_used 210, student_feat_std 0.003884, student_teacher_proto_agreement 0.125
+2026-10-04 15:05:09,558 transreid.train INFO: Epoch 11 done. Time per batch: 0.498[s] Speed: 256.9[samples/s] Peak mem: 27.9GB
+2026-10-04 15:05:38,099 transreid.train INFO: Epoch[12] Iteration[50/93] Loss: 10.365 (reid 3.298, kd 7.067), Acc: 0.444, Grad: 18.17, Base Lr: 2.48e-04 | dino 6.837, teacher_temp 0.051, koleo 2.301, teacher_entropy 5.641, teacher_marginal_entropy 7.624, student_entropy 6.764, student_marginal_entropy 7.503, student_prototypes_used 87, teacher_prototypes_used 218, student_feat_std 0.004183, student_teacher_proto_agreement 0.1094
+2026-10-04 15:05:57,554 transreid.train INFO: Epoch 12 done. Time per batch: 0.492[s] Speed: 260.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:06:26,558 transreid.train INFO: Epoch[13] Iteration[50/93] Loss: 10.117 (reid 3.045, kd 7.071), Acc: 0.495, Grad: 16.97, Base Lr: 2.47e-04 | dino 6.847, teacher_temp 0.052, koleo 2.248, teacher_entropy 5.6, teacher_marginal_entropy 7.624, student_entropy 6.826, student_marginal_entropy 7.536, student_prototypes_used 94, teacher_prototypes_used 216, student_feat_std 0.004217, student_teacher_proto_agreement 0.04688
+2026-10-04 15:06:46,513 transreid.train INFO: Epoch 13 done. Time per batch: 0.499[s] Speed: 256.7[samples/s] Peak mem: 27.9GB
+2026-10-04 15:07:15,342 transreid.train INFO: Epoch[14] Iteration[50/93] Loss: 9.850 (reid 2.807, kd 7.043), Acc: 0.540, Grad: 17.40, Base Lr: 2.47e-04 | dino 6.825, teacher_temp 0.053, koleo 2.178, teacher_entropy 5.693, teacher_marginal_entropy 7.624, student_entropy 6.814, student_marginal_entropy 7.523, student_prototypes_used 96, teacher_prototypes_used 215, student_feat_std 0.004544, student_teacher_proto_agreement 0.1094
+2026-10-04 15:07:34,904 transreid.train INFO: Epoch 14 done. Time per batch: 0.494[s] Speed: 259.2[samples/s] Peak mem: 27.9GB
+2026-10-04 15:08:03,979 transreid.train INFO: Epoch[15] Iteration[50/93] Loss: 9.577 (reid 2.546, kd 7.031), Acc: 0.601, Grad: 16.92, Base Lr: 2.47e-04 | dino 6.821, teacher_temp 0.054, koleo 2.101, teacher_entropy 5.821, teacher_marginal_entropy 7.624, student_entropy 6.792, student_marginal_entropy 7.54, student_prototypes_used 85, teacher_prototypes_used 201, student_feat_std 0.005186, student_teacher_proto_agreement 0.1562
+2026-10-04 15:08:23,936 transreid.train INFO: Epoch 15 done. Time per batch: 0.500[s] Speed: 256.0[samples/s] Peak mem: 27.9GB
+2026-10-04 15:08:52,722 transreid.train INFO: Epoch[16] Iteration[50/93] Loss: 9.364 (reid 2.381, kd 6.983), Acc: 0.615, Grad: 16.57, Base Lr: 2.46e-04 | dino 6.781, teacher_temp 0.055, koleo 2.016, teacher_entropy 5.696, teacher_marginal_entropy 7.624, student_entropy 6.754, student_marginal_entropy 7.55, student_prototypes_used 89, teacher_prototypes_used 203, student_feat_std 0.005304, student_teacher_proto_agreement 0.1094
+2026-10-04 15:09:12,725 transreid.train INFO: Epoch 16 done. Time per batch: 0.499[s] Speed: 256.3[samples/s] Peak mem: 27.9GB
+2026-10-04 15:09:42,189 transreid.train INFO: Epoch[17] Iteration[50/93] Loss: 9.261 (reid 2.257, kd 7.004), Acc: 0.658, Grad: 17.55, Base Lr: 2.46e-04 | dino 6.811, teacher_temp 0.056, koleo 1.932, teacher_entropy 5.823, teacher_marginal_entropy 7.624, student_entropy 6.774, student_marginal_entropy 7.525, student_prototypes_used 89, teacher_prototypes_used 205, student_feat_std 0.005262, student_teacher_proto_agreement 0.125
+2026-10-04 15:10:01,690 transreid.train INFO: Epoch 17 done. Time per batch: 0.494[s] Speed: 259.1[samples/s] Peak mem: 27.9GB
+2026-10-04 15:10:30,597 transreid.train INFO: Epoch[18] Iteration[50/93] Loss: 9.041 (reid 2.065, kd 6.976), Acc: 0.688, Grad: 18.83, Base Lr: 2.45e-04 | dino 6.796, teacher_temp 0.057, koleo 1.802, teacher_entropy 5.863, teacher_marginal_entropy 7.624, student_entropy 6.771, student_marginal_entropy 7.54, student_prototypes_used 88, teacher_prototypes_used 200, student_feat_std 0.006256, student_teacher_proto_agreement 0.1953
+2026-10-04 15:10:50,590 transreid.train INFO: Epoch 18 done. Time per batch: 0.499[s] Speed: 256.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:11:19,689 transreid.train INFO: Epoch[19] Iteration[50/93] Loss: 9.022 (reid 2.044, kd 6.979), Acc: 0.692, Grad: 17.96, Base Lr: 2.44e-04 | dino 6.798, teacher_temp 0.058, koleo 1.808, teacher_entropy 5.849, teacher_marginal_entropy 7.624, student_entropy 6.793, student_marginal_entropy 7.559, student_prototypes_used 88, teacher_prototypes_used 200, student_feat_std 0.005965, student_teacher_proto_agreement 0.1562
+2026-10-04 15:11:39,800 transreid.train INFO: Epoch 19 done. Time per batch: 0.501[s] Speed: 255.6[samples/s] Peak mem: 27.9GB
+2026-10-04 15:12:08,531 transreid.train INFO: Epoch[20] Iteration[50/93] Loss: 8.901 (reid 1.922, kd 6.979), Acc: 0.708, Grad: 17.51, Base Lr: 2.44e-04 | dino 6.809, teacher_temp 0.059, koleo 1.699, teacher_entropy 5.938, teacher_marginal_entropy 7.624, student_entropy 6.823, student_marginal_entropy 7.553, student_prototypes_used 87, teacher_prototypes_used 194, student_feat_std 0.007104, student_teacher_proto_agreement 0.2422
+2026-10-04 15:12:28,536 transreid.train INFO: Epoch 20 done. Time per batch: 0.497[s] Speed: 257.5[samples/s] Peak mem: 27.9GB
+2026-10-04 15:13:04,282 transreid.train INFO: Validation Results - Epoch: 20
+2026-10-04 15:13:04,283 transreid.train INFO: mAP: 30.1%
+2026-10-04 15:13:04,283 transreid.train INFO: CMC curve, Rank-1  :48.7%
+2026-10-04 15:13:04,283 transreid.train INFO: CMC curve, Rank-5  :71.7%
+2026-10-04 15:13:04,283 transreid.train INFO: CMC curve, Rank-10 :80.3%
+2026-10-04 15:13:04,767 transreid.train INFO: New best eval mAP: 30.1% (epoch 20) -> saved transformer_best.pth
+2026-10-04 15:13:33,099 transreid.train INFO: Epoch[21] Iteration[50/93] Loss: 8.700 (reid 1.755, kd 6.945), Acc: 0.747, Grad: 17.98, Base Lr: 2.43e-04 | dino 6.784, teacher_temp 0.06, koleo 1.606, teacher_entropy 5.947, teacher_marginal_entropy 7.625, student_entropy 6.747, student_marginal_entropy 7.549, student_prototypes_used 84, teacher_prototypes_used 181, student_feat_std 0.007488, student_teacher_proto_agreement 0.2422
+2026-10-04 15:13:52,606 transreid.train INFO: Epoch 21 done. Time per batch: 0.495[s] Speed: 258.8[samples/s] Peak mem: 27.9GB
+2026-10-04 15:14:21,976 transreid.train INFO: Epoch[22] Iteration[50/93] Loss: 8.664 (reid 1.704, kd 6.960), Acc: 0.757, Grad: 18.59, Base Lr: 2.43e-04 | dino 6.803, teacher_temp 0.061, koleo 1.566, teacher_entropy 5.899, teacher_marginal_entropy 7.625, student_entropy 6.707, student_marginal_entropy 7.523, student_prototypes_used 90, teacher_prototypes_used 196, student_feat_std 0.008634, student_teacher_proto_agreement 0.2188
+2026-10-04 15:14:41,476 transreid.train INFO: Epoch 22 done. Time per batch: 0.493[s] Speed: 259.5[samples/s] Peak mem: 27.9GB
+2026-10-04 15:15:10,538 transreid.train INFO: Epoch[23] Iteration[50/93] Loss: 8.603 (reid 1.638, kd 6.965), Acc: 0.777, Grad: 18.13, Base Lr: 2.42e-04 | dino 6.815, teacher_temp 0.062, koleo 1.504, teacher_entropy 5.952, teacher_marginal_entropy 7.624, student_entropy 6.787, student_marginal_entropy 7.556, student_prototypes_used 90, teacher_prototypes_used 193, student_feat_std 0.008261, student_teacher_proto_agreement 0.1719
+2026-10-04 15:15:30,102 transreid.train INFO: Epoch 23 done. Time per batch: 0.494[s] Speed: 259.0[samples/s] Peak mem: 27.9GB
+2026-10-04 15:15:58,960 transreid.train INFO: Epoch[24] Iteration[50/93] Loss: 8.541 (reid 1.584, kd 6.957), Acc: 0.785, Grad: 18.41, Base Lr: 2.41e-04 | dino 6.816, teacher_temp 0.063, koleo 1.408, teacher_entropy 6.054, teacher_marginal_entropy 7.624, student_entropy 6.783, student_marginal_entropy 7.53, student_prototypes_used 70, teacher_prototypes_used 188, student_feat_std 0.008379, student_teacher_proto_agreement 0.2578
+2026-10-04 15:16:18,493 transreid.train INFO: Epoch 24 done. Time per batch: 0.493[s] Speed: 259.7[samples/s] Peak mem: 27.9GB
+2026-10-04 15:16:47,578 transreid.train INFO: Epoch[25] Iteration[50/93] Loss: 8.493 (reid 1.544, kd 6.950), Acc: 0.796, Grad: 17.42, Base Lr: 2.41e-04 | dino 6.814, teacher_temp 0.064, koleo 1.359, teacher_entropy 6.079, teacher_marginal_entropy 7.625, student_entropy 6.81, student_marginal_entropy 7.541, student_prototypes_used 87, teacher_prototypes_used 188, student_feat_std 0.008358, student_teacher_proto_agreement 0.2656
+2026-10-04 15:17:07,136 transreid.train INFO: Epoch 25 done. Time per batch: 0.493[s] Speed: 259.5[samples/s] Peak mem: 27.9GB
+2026-10-04 15:17:36,382 transreid.train INFO: Epoch[26] Iteration[50/93] Loss: 8.419 (reid 1.453, kd 6.965), Acc: 0.813, Grad: 20.48, Base Lr: 2.40e-04 | dino 6.832, teacher_temp 0.065, koleo 1.332, teacher_entropy 6.08, teacher_marginal_entropy 7.625, student_entropy 6.788, student_marginal_entropy 7.55, student_prototypes_used 80, teacher_prototypes_used 187, student_feat_std 0.01032, student_teacher_proto_agreement 0.1484
+2026-10-04 15:17:55,972 transreid.train INFO: Epoch 26 done. Time per batch: 0.497[s] Speed: 257.7[samples/s] Peak mem: 27.9GB
+2026-10-04 15:18:25,117 transreid.train INFO: Epoch[27] Iteration[50/93] Loss: 8.299 (reid 1.359, kd 6.940), Acc: 0.830, Grad: 18.88, Base Lr: 2.39e-04 | dino 6.823, teacher_temp 0.066, koleo 1.177, teacher_entropy 6.114, teacher_marginal_entropy 7.625, student_entropy 6.806, student_marginal_entropy 7.544, student_prototypes_used 81, teacher_prototypes_used 183, student_feat_std 0.01094, student_teacher_proto_agreement 0.2734
+2026-10-04 15:18:45,238 transreid.train INFO: Epoch 27 done. Time per batch: 0.501[s] Speed: 255.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:19:14,205 transreid.train INFO: Epoch[28] Iteration[50/93] Loss: 8.242 (reid 1.296, kd 6.946), Acc: 0.840, Grad: 19.80, Base Lr: 2.38e-04 | dino 6.837, teacher_temp 0.067, koleo 1.088, teacher_entropy 6.166, teacher_marginal_entropy 7.625, student_entropy 6.814, student_marginal_entropy 7.561, student_prototypes_used 83, teacher_prototypes_used 180, student_feat_std 0.01273, student_teacher_proto_agreement 0.2812
+2026-10-04 15:19:33,769 transreid.train INFO: Epoch 28 done. Time per batch: 0.495[s] Speed: 258.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:20:02,628 transreid.train INFO: Epoch[29] Iteration[50/93] Loss: 8.176 (reid 1.249, kd 6.926), Acc: 0.842, Grad: 18.41, Base Lr: 2.37e-04 | dino 6.825, teacher_temp 0.068, koleo 1.012, teacher_entropy 6.176, teacher_marginal_entropy 7.625, student_entropy 6.843, student_marginal_entropy 7.552, student_prototypes_used 83, teacher_prototypes_used 179, student_feat_std 0.01195, student_teacher_proto_agreement 0.2578
+2026-10-04 15:20:22,156 transreid.train INFO: Epoch 29 done. Time per batch: 0.495[s] Speed: 258.7[samples/s] Peak mem: 27.9GB
+2026-10-04 15:20:51,441 transreid.train INFO: Epoch[30] Iteration[50/93] Loss: 8.208 (reid 1.253, kd 6.955), Acc: 0.850, Grad: 18.35, Base Lr: 2.36e-04 | dino 6.857, teacher_temp 0.069, koleo 0.9888, teacher_entropy 6.277, teacher_marginal_entropy 7.625, student_entropy 6.807, student_marginal_entropy 7.525, student_prototypes_used 83, teacher_prototypes_used 176, student_feat_std 0.01233, student_teacher_proto_agreement 0.2578
+2026-10-04 15:21:10,973 transreid.train INFO: Epoch 30 done. Time per batch: 0.493[s] Speed: 259.6[samples/s] Peak mem: 27.9GB
+2026-10-04 15:21:46,967 transreid.train INFO: Validation Results - Epoch: 30
+2026-10-04 15:21:46,968 transreid.train INFO: mAP: 30.8%
+2026-10-04 15:21:46,968 transreid.train INFO: CMC curve, Rank-1  :50.3%
+2026-10-04 15:21:46,968 transreid.train INFO: CMC curve, Rank-5  :72.9%
+2026-10-04 15:21:46,968 transreid.train INFO: CMC curve, Rank-10 :81.1%
+2026-10-04 15:21:47,599 transreid.train INFO: New best eval mAP: 30.8% (epoch 30) -> saved transformer_best.pth
+2026-10-04 15:22:16,516 transreid.train INFO: Epoch[31] Iteration[50/93] Loss: 8.058 (reid 1.132, kd 6.925), Acc: 0.866, Grad: 17.14, Base Lr: 2.35e-04 | dino 6.84, teacher_temp 0.07, koleo 0.8523, teacher_entropy 6.261, teacher_marginal_entropy 7.625, student_entropy 6.787, student_marginal_entropy 7.554, student_prototypes_used 81, teacher_prototypes_used 172, student_feat_std 0.01497, student_teacher_proto_agreement 0.2969
+2026-10-04 15:22:36,566 transreid.train INFO: Epoch 31 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 15:23:05,286 transreid.train INFO: Epoch[32] Iteration[50/93] Loss: 8.113 (reid 1.177, kd 6.936), Acc: 0.858, Grad: 18.16, Base Lr: 2.35e-04 | dino 6.85, teacher_temp 0.07, koleo 0.859, teacher_entropy 6.228, teacher_marginal_entropy 7.625, student_entropy 6.838, student_marginal_entropy 7.572, student_prototypes_used 85, teacher_prototypes_used 176, student_feat_std 0.01516, student_teacher_proto_agreement 0.2734
+2026-10-04 15:23:25,363 transreid.train INFO: Epoch 32 done. Time per batch: 0.500[s] Speed: 256.0[samples/s] Peak mem: 27.9GB
+2026-10-04 15:23:55,077 transreid.train INFO: Epoch[33] Iteration[50/93] Loss: 8.015 (reid 1.105, kd 6.910), Acc: 0.871, Grad: 21.01, Base Lr: 2.34e-04 | dino 6.838, teacher_temp 0.07, koleo 0.7184, teacher_entropy 6.23, teacher_marginal_entropy 7.625, student_entropy 6.777, student_marginal_entropy 7.559, student_prototypes_used 85, teacher_prototypes_used 180, student_feat_std 0.01812, student_teacher_proto_agreement 0.2734
+2026-10-04 15:24:14,627 transreid.train INFO: Epoch 33 done. Time per batch: 0.496[s] Speed: 258.1[samples/s] Peak mem: 27.9GB
+2026-10-04 15:24:43,582 transreid.train INFO: Epoch[34] Iteration[50/93] Loss: 7.977 (reid 1.084, kd 6.893), Acc: 0.874, Grad: 18.06, Base Lr: 2.33e-04 | dino 6.824, teacher_temp 0.07, koleo 0.6943, teacher_entropy 6.255, teacher_marginal_entropy 7.625, student_entropy 6.852, student_marginal_entropy 7.574, student_prototypes_used 86, teacher_prototypes_used 174, student_feat_std 0.01809, student_teacher_proto_agreement 0.2578
+2026-10-04 15:25:03,137 transreid.train INFO: Epoch 34 done. Time per batch: 0.496[s] Speed: 257.9[samples/s] Peak mem: 27.9GB
+2026-10-04 15:25:31,852 transreid.train INFO: Epoch[35] Iteration[50/93] Loss: 7.940 (reid 1.050, kd 6.890), Acc: 0.883, Grad: 19.54, Base Lr: 2.32e-04 | dino 6.833, teacher_temp 0.07, koleo 0.5734, teacher_entropy 6.319, teacher_marginal_entropy 7.625, student_entropy 6.839, student_marginal_entropy 7.552, student_prototypes_used 75, teacher_prototypes_used 167, student_feat_std 0.01815, student_teacher_proto_agreement 0.2812
+2026-10-04 15:25:51,458 transreid.train INFO: Epoch 35 done. Time per batch: 0.495[s] Speed: 258.7[samples/s] Peak mem: 27.9GB
+2026-10-04 15:26:20,652 transreid.train INFO: Epoch[36] Iteration[50/93] Loss: 7.884 (reid 1.015, kd 6.869), Acc: 0.879, Grad: 20.02, Base Lr: 2.31e-04 | dino 6.824, teacher_temp 0.07, koleo 0.4543, teacher_entropy 6.219, teacher_marginal_entropy 7.625, student_entropy 6.796, student_marginal_entropy 7.561, student_prototypes_used 88, teacher_prototypes_used 186, student_feat_std 0.02143, student_teacher_proto_agreement 0.2422
+2026-10-04 15:26:40,219 transreid.train INFO: Epoch 36 done. Time per batch: 0.495[s] Speed: 258.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:27:09,071 transreid.train INFO: Epoch[37] Iteration[50/93] Loss: 7.801 (reid 0.949, kd 6.853), Acc: 0.899, Grad: 20.30, Base Lr: 2.30e-04 | dino 6.812, teacher_temp 0.07, koleo 0.41, teacher_entropy 6.227, teacher_marginal_entropy 7.625, student_entropy 6.777, student_marginal_entropy 7.551, student_prototypes_used 77, teacher_prototypes_used 166, student_feat_std 0.02245, student_teacher_proto_agreement 0.2344
+2026-10-04 15:27:28,673 transreid.train INFO: Epoch 37 done. Time per batch: 0.496[s] Speed: 257.9[samples/s] Peak mem: 27.9GB
+2026-10-04 15:27:57,633 transreid.train INFO: Epoch[38] Iteration[50/93] Loss: 7.758 (reid 0.915, kd 6.842), Acc: 0.893, Grad: 17.34, Base Lr: 2.28e-04 | dino 6.807, teacher_temp 0.07, koleo 0.3584, teacher_entropy 6.224, teacher_marginal_entropy 7.625, student_entropy 6.773, student_marginal_entropy 7.543, student_prototypes_used 74, teacher_prototypes_used 186, student_feat_std 0.0251, student_teacher_proto_agreement 0.2344
+2026-10-04 15:28:17,261 transreid.train INFO: Epoch 38 done. Time per batch: 0.495[s] Speed: 258.7[samples/s] Peak mem: 27.9GB
+2026-10-04 15:28:46,347 transreid.train INFO: Epoch[39] Iteration[50/93] Loss: 7.701 (reid 0.865, kd 6.836), Acc: 0.900, Grad: 17.69, Base Lr: 2.27e-04 | dino 6.81, teacher_temp 0.07, koleo 0.2545, teacher_entropy 6.226, teacher_marginal_entropy 7.625, student_entropy 6.79, student_marginal_entropy 7.536, student_prototypes_used 62, teacher_prototypes_used 180, student_feat_std 0.0247, student_teacher_proto_agreement 0.2812
+2026-10-04 15:29:05,986 transreid.train INFO: Epoch 39 done. Time per batch: 0.497[s] Speed: 257.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:29:35,260 transreid.train INFO: Epoch[40] Iteration[50/93] Loss: 7.677 (reid 0.861, kd 6.817), Acc: 0.903, Grad: 18.13, Base Lr: 2.26e-04 | dino 6.798, teacher_temp 0.07, koleo 0.1878, teacher_entropy 6.25, teacher_marginal_entropy 7.625, student_entropy 6.739, student_marginal_entropy 7.534, student_prototypes_used 76, teacher_prototypes_used 174, student_feat_std 0.02659, student_teacher_proto_agreement 0.2344
+2026-10-04 15:29:55,437 transreid.train INFO: Epoch 40 done. Time per batch: 0.501[s] Speed: 255.3[samples/s] Peak mem: 27.9GB
+2026-10-04 15:30:31,705 transreid.train INFO: Validation Results - Epoch: 40
+2026-10-04 15:30:31,706 transreid.train INFO: mAP: 29.9%
+2026-10-04 15:30:31,706 transreid.train INFO: CMC curve, Rank-1  :49.4%
+2026-10-04 15:30:31,707 transreid.train INFO: CMC curve, Rank-5  :71.7%
+2026-10-04 15:30:31,707 transreid.train INFO: CMC curve, Rank-10 :80.1%
+2026-10-04 15:31:00,459 transreid.train INFO: Epoch[41] Iteration[50/93] Loss: 7.711 (reid 0.886, kd 6.825), Acc: 0.901, Grad: 17.93, Base Lr: 2.25e-04 | dino 6.807, teacher_temp 0.07, koleo 0.1759, teacher_entropy 6.229, teacher_marginal_entropy 7.625, student_entropy 6.77, student_marginal_entropy 7.545, student_prototypes_used 71, teacher_prototypes_used 183, student_feat_std 0.02802, student_teacher_proto_agreement 0.2734
+2026-10-04 15:31:20,143 transreid.train INFO: Epoch 41 done. Time per batch: 0.498[s] Speed: 257.2[samples/s] Peak mem: 27.9GB
+2026-10-04 15:31:49,072 transreid.train INFO: Epoch[42] Iteration[50/93] Loss: 7.696 (reid 0.880, kd 6.816), Acc: 0.903, Grad: 18.06, Base Lr: 2.24e-04 | dino 6.802, teacher_temp 0.07, koleo 0.1458, teacher_entropy 6.212, teacher_marginal_entropy 7.625, student_entropy 6.762, student_marginal_entropy 7.566, student_prototypes_used 73, teacher_prototypes_used 178, student_feat_std 0.0292, student_teacher_proto_agreement 0.2266
+2026-10-04 15:32:09,180 transreid.train INFO: Epoch 42 done. Time per batch: 0.502[s] Speed: 254.8[samples/s] Peak mem: 27.9GB
+2026-10-04 15:32:38,427 transreid.train INFO: Epoch[43] Iteration[50/93] Loss: 7.586 (reid 0.784, kd 6.802), Acc: 0.913, Grad: 17.79, Base Lr: 2.23e-04 | dino 6.794, teacher_temp 0.07, koleo 0.08154, teacher_entropy 6.254, teacher_marginal_entropy 7.625, student_entropy 6.76, student_marginal_entropy 7.533, student_prototypes_used 79, teacher_prototypes_used 174, student_feat_std 0.03001, student_teacher_proto_agreement 0.2812
+2026-10-04 15:32:58,504 transreid.train INFO: Epoch 43 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 15:33:27,702 transreid.train INFO: Epoch[44] Iteration[50/93] Loss: 7.606 (reid 0.800, kd 6.806), Acc: 0.910, Grad: 17.33, Base Lr: 2.21e-04 | dino 6.799, teacher_temp 0.07, koleo 0.07101, teacher_entropy 6.243, teacher_marginal_entropy 7.625, student_entropy 6.762, student_marginal_entropy 7.536, student_prototypes_used 70, teacher_prototypes_used 169, student_feat_std 0.03121, student_teacher_proto_agreement 0.2656
+2026-10-04 15:33:47,269 transreid.train INFO: Epoch 44 done. Time per batch: 0.495[s] Speed: 258.3[samples/s] Peak mem: 27.9GB
+2026-10-04 15:34:16,494 transreid.train INFO: Epoch[45] Iteration[50/93] Loss: 7.557 (reid 0.764, kd 6.793), Acc: 0.916, Grad: 17.63, Base Lr: 2.20e-04 | dino 6.789, teacher_temp 0.07, koleo 0.03756, teacher_entropy 6.282, teacher_marginal_entropy 7.625, student_entropy 6.796, student_marginal_entropy 7.535, student_prototypes_used 74, teacher_prototypes_used 170, student_feat_std 0.03142, student_teacher_proto_agreement 0.2656
+2026-10-04 15:34:36,123 transreid.train INFO: Epoch 45 done. Time per batch: 0.498[s] Speed: 257.0[samples/s] Peak mem: 27.9GB
+2026-10-04 15:35:05,591 transreid.train INFO: Epoch[46] Iteration[50/93] Loss: 7.463 (reid 0.692, kd 6.771), Acc: 0.924, Grad: 16.94, Base Lr: 2.19e-04 | dino 6.77, teacher_temp 0.07, koleo 0.01333, teacher_entropy 6.231, teacher_marginal_entropy 7.625, student_entropy 6.736, student_marginal_entropy 7.547, student_prototypes_used 67, teacher_prototypes_used 179, student_feat_std 0.03212, student_teacher_proto_agreement 0.2578
+2026-10-04 15:35:25,167 transreid.train INFO: Epoch 46 done. Time per batch: 0.497[s] Speed: 257.6[samples/s] Peak mem: 27.9GB
+2026-10-04 15:35:54,036 transreid.train INFO: Epoch[47] Iteration[50/93] Loss: 7.493 (reid 0.716, kd 6.777), Acc: 0.923, Grad: 17.13, Base Lr: 2.18e-04 | dino 6.775, teacher_temp 0.07, koleo 0.01625, teacher_entropy 6.295, teacher_marginal_entropy 7.625, student_entropy 6.754, student_marginal_entropy 7.546, student_prototypes_used 73, teacher_prototypes_used 166, student_feat_std 0.03265, student_teacher_proto_agreement 0.3672
+2026-10-04 15:36:14,119 transreid.train INFO: Epoch 47 done. Time per batch: 0.502[s] Speed: 254.9[samples/s] Peak mem: 27.9GB
+2026-10-04 15:36:43,303 transreid.train INFO: Epoch[48] Iteration[50/93] Loss: 7.431 (reid 0.662, kd 6.770), Acc: 0.928, Grad: 16.90, Base Lr: 2.16e-04 | dino 6.77, teacher_temp 0.07, koleo -0.0001318, teacher_entropy 6.178, teacher_marginal_entropy 7.625, student_entropy 6.713, student_marginal_entropy 7.546, student_prototypes_used 75, teacher_prototypes_used 180, student_feat_std 0.03257, student_teacher_proto_agreement 0.2812
+2026-10-04 15:37:02,923 transreid.train INFO: Epoch 48 done. Time per batch: 0.496[s] Speed: 258.0[samples/s] Peak mem: 27.9GB
+2026-10-04 15:37:32,217 transreid.train INFO: Epoch[49] Iteration[50/93] Loss: 7.403 (reid 0.651, kd 6.752), Acc: 0.924, Grad: 17.57, Base Lr: 2.15e-04 | dino 6.754, teacher_temp 0.07, koleo -0.01802, teacher_entropy 6.25, teacher_marginal_entropy 7.625, student_entropy 6.78, student_marginal_entropy 7.542, student_prototypes_used 69, teacher_prototypes_used 169, student_feat_std 0.03278, student_teacher_proto_agreement 0.2812
+2026-10-04 15:37:51,801 transreid.train INFO: Epoch 49 done. Time per batch: 0.497[s] Speed: 257.3[samples/s] Peak mem: 27.9GB
+2026-10-04 15:38:20,753 transreid.train INFO: Epoch[50] Iteration[50/93] Loss: 7.435 (reid 0.678, kd 6.757), Acc: 0.924, Grad: 17.92, Base Lr: 2.13e-04 | dino 6.759, teacher_temp 0.07, koleo -0.01589, teacher_entropy 6.292, teacher_marginal_entropy 7.625, student_entropy 6.746, student_marginal_entropy 7.542, student_prototypes_used 67, teacher_prototypes_used 167, student_feat_std 0.03287, student_teacher_proto_agreement 0.2969
+2026-10-04 15:38:40,322 transreid.train INFO: Epoch 50 done. Time per batch: 0.494[s] Speed: 259.3[samples/s] Peak mem: 27.9GB
+2026-10-04 15:39:16,512 transreid.train INFO: Validation Results - Epoch: 50
+2026-10-04 15:39:16,513 transreid.train INFO: mAP: 30.4%
+2026-10-04 15:39:16,513 transreid.train INFO: CMC curve, Rank-1  :49.0%
+2026-10-04 15:39:16,513 transreid.train INFO: CMC curve, Rank-5  :73.0%
+2026-10-04 15:39:16,514 transreid.train INFO: CMC curve, Rank-10 :81.8%
+2026-10-04 15:39:45,352 transreid.train INFO: Epoch[51] Iteration[50/93] Loss: 7.384 (reid 0.633, kd 6.751), Acc: 0.927, Grad: 17.43, Base Lr: 2.12e-04 | dino 6.754, teacher_temp 0.07, koleo -0.02873, teacher_entropy 6.19, teacher_marginal_entropy 7.625, student_entropy 6.735, student_marginal_entropy 7.556, student_prototypes_used 71, teacher_prototypes_used 174, student_feat_std 0.03331, student_teacher_proto_agreement 0.3125
+2026-10-04 15:40:05,503 transreid.train INFO: Epoch 51 done. Time per batch: 0.503[s] Speed: 254.6[samples/s] Peak mem: 27.9GB
+2026-10-04 15:40:34,577 transreid.train INFO: Epoch[52] Iteration[50/93] Loss: 7.402 (reid 0.648, kd 6.754), Acc: 0.920, Grad: 19.20, Base Lr: 2.11e-04 | dino 6.757, teacher_temp 0.07, koleo -0.0282, teacher_entropy 6.241, teacher_marginal_entropy 7.625, student_entropy 6.737, student_marginal_entropy 7.546, student_prototypes_used 80, teacher_prototypes_used 169, student_feat_std 0.03343, student_teacher_proto_agreement 0.3203
+2026-10-04 15:40:54,718 transreid.train INFO: Epoch 52 done. Time per batch: 0.502[s] Speed: 255.0[samples/s] Peak mem: 27.9GB
+2026-10-04 15:41:23,586 transreid.train INFO: Epoch[53] Iteration[50/93] Loss: 7.378 (reid 0.631, kd 6.747), Acc: 0.926, Grad: 16.27, Base Lr: 2.09e-04 | dino 6.75, teacher_temp 0.07, koleo -0.02801, teacher_entropy 6.162, teacher_marginal_entropy 7.625, student_entropy 6.666, student_marginal_entropy 7.534, student_prototypes_used 63, teacher_prototypes_used 182, student_feat_std 0.0332, student_teacher_proto_agreement 0.2812
+2026-10-04 15:41:43,719 transreid.train INFO: Epoch 53 done. Time per batch: 0.502[s] Speed: 254.8[samples/s] Peak mem: 27.9GB
+2026-10-04 15:42:12,877 transreid.train INFO: Epoch[54] Iteration[50/93] Loss: 7.314 (reid 0.577, kd 6.737), Acc: 0.932, Grad: 15.78, Base Lr: 2.08e-04 | dino 6.741, teacher_temp 0.07, koleo -0.03692, teacher_entropy 6.23, teacher_marginal_entropy 7.625, student_entropy 6.743, student_marginal_entropy 7.554, student_prototypes_used 72, teacher_prototypes_used 178, student_feat_std 0.03387, student_teacher_proto_agreement 0.3203
+2026-10-04 15:42:32,536 transreid.train INFO: Epoch 54 done. Time per batch: 0.495[s] Speed: 258.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:43:01,696 transreid.train INFO: Epoch[55] Iteration[50/93] Loss: 7.350 (reid 0.604, kd 6.745), Acc: 0.930, Grad: 17.00, Base Lr: 2.06e-04 | dino 6.75, teacher_temp 0.07, koleo -0.04257, teacher_entropy 6.199, teacher_marginal_entropy 7.625, student_entropy 6.695, student_marginal_entropy 7.555, student_prototypes_used 63, teacher_prototypes_used 171, student_feat_std 0.03386, student_teacher_proto_agreement 0.3047
+2026-10-04 15:43:21,320 transreid.train INFO: Epoch 55 done. Time per batch: 0.495[s] Speed: 258.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:43:50,300 transreid.train INFO: Epoch[56] Iteration[50/93] Loss: 7.282 (reid 0.547, kd 6.736), Acc: 0.937, Grad: 16.40, Base Lr: 2.05e-04 | dino 6.741, teacher_temp 0.07, koleo -0.05232, teacher_entropy 6.206, teacher_marginal_entropy 7.625, student_entropy 6.722, student_marginal_entropy 7.553, student_prototypes_used 64, teacher_prototypes_used 174, student_feat_std 0.03374, student_teacher_proto_agreement 0.2812
+2026-10-04 15:44:09,868 transreid.train INFO: Epoch 56 done. Time per batch: 0.496[s] Speed: 258.2[samples/s] Peak mem: 27.9GB
+2026-10-04 15:44:39,036 transreid.train INFO: Epoch[57] Iteration[50/93] Loss: 7.265 (reid 0.531, kd 6.733), Acc: 0.945, Grad: 15.92, Base Lr: 2.03e-04 | dino 6.739, teacher_temp 0.07, koleo -0.05523, teacher_entropy 6.256, teacher_marginal_entropy 7.625, student_entropy 6.723, student_marginal_entropy 7.541, student_prototypes_used 72, teacher_prototypes_used 171, student_feat_std 0.03374, student_teacher_proto_agreement 0.2891
+2026-10-04 15:44:59,123 transreid.train INFO: Epoch 57 done. Time per batch: 0.504[s] Speed: 254.1[samples/s] Peak mem: 27.9GB
+2026-10-04 15:45:28,451 transreid.train INFO: Epoch[58] Iteration[50/93] Loss: 7.239 (reid 0.518, kd 6.721), Acc: 0.939, Grad: 15.70, Base Lr: 2.02e-04 | dino 6.727, teacher_temp 0.07, koleo -0.05769, teacher_entropy 6.281, teacher_marginal_entropy 7.625, student_entropy 6.723, student_marginal_entropy 7.541, student_prototypes_used 71, teacher_prototypes_used 172, student_feat_std 0.03391, student_teacher_proto_agreement 0.3281
+2026-10-04 15:45:48,541 transreid.train INFO: Epoch 58 done. Time per batch: 0.502[s] Speed: 255.2[samples/s] Peak mem: 27.9GB
+2026-10-04 15:46:17,872 transreid.train INFO: Epoch[59] Iteration[50/93] Loss: 7.236 (reid 0.515, kd 6.722), Acc: 0.943, Grad: 16.25, Base Lr: 2.00e-04 | dino 6.727, teacher_temp 0.07, koleo -0.05662, teacher_entropy 6.231, teacher_marginal_entropy 7.625, student_entropy 6.713, student_marginal_entropy 7.531, student_prototypes_used 74, teacher_prototypes_used 172, student_feat_std 0.03357, student_teacher_proto_agreement 0.2656
+2026-10-04 15:46:37,562 transreid.train INFO: Epoch 59 done. Time per batch: 0.499[s] Speed: 256.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:47:07,114 transreid.train INFO: Epoch[60] Iteration[50/93] Loss: 7.155 (reid 0.436, kd 6.718), Acc: 0.943, Grad: 15.33, Base Lr: 1.99e-04 | dino 6.725, teacher_temp 0.07, koleo -0.0658, teacher_entropy 6.217, teacher_marginal_entropy 7.625, student_entropy 6.745, student_marginal_entropy 7.561, student_prototypes_used 73, teacher_prototypes_used 171, student_feat_std 0.03422, student_teacher_proto_agreement 0.4219
+2026-10-04 15:47:26,708 transreid.train INFO: Epoch 60 done. Time per batch: 0.500[s] Speed: 256.1[samples/s] Peak mem: 27.9GB
+2026-10-04 15:48:03,340 transreid.train INFO: Validation Results - Epoch: 60
+2026-10-04 15:48:03,340 transreid.train INFO: mAP: 29.5%
+2026-10-04 15:48:03,341 transreid.train INFO: CMC curve, Rank-1  :50.3%
+2026-10-04 15:48:03,341 transreid.train INFO: CMC curve, Rank-5  :72.3%
+2026-10-04 15:48:03,341 transreid.train INFO: CMC curve, Rank-10 :80.6%
+2026-10-04 15:48:32,335 transreid.train INFO: Epoch[61] Iteration[50/93] Loss: 7.224 (reid 0.499, kd 6.725), Acc: 0.942, Grad: 15.82, Base Lr: 1.97e-04 | dino 6.732, teacher_temp 0.07, koleo -0.06469, teacher_entropy 6.246, teacher_marginal_entropy 7.625, student_entropy 6.742, student_marginal_entropy 7.565, student_prototypes_used 71, teacher_prototypes_used 177, student_feat_std 0.03412, student_teacher_proto_agreement 0.25
+2026-10-04 15:48:51,984 transreid.train INFO: Epoch 61 done. Time per batch: 0.499[s] Speed: 256.4[samples/s] Peak mem: 27.9GB
+2026-10-04 15:49:21,418 transreid.train INFO: Epoch[62] Iteration[50/93] Loss: 7.151 (reid 0.438, kd 6.714), Acc: 0.945, Grad: 15.44, Base Lr: 1.95e-04 | dino 6.721, teacher_temp 0.07, koleo -0.07077, teacher_entropy 6.234, teacher_marginal_entropy 7.625, student_entropy 6.642, student_marginal_entropy 7.512, student_prototypes_used 68, teacher_prototypes_used 173, student_feat_std 0.03387, student_teacher_proto_agreement 0.3125
+2026-10-04 15:49:41,078 transreid.train INFO: Epoch 62 done. Time per batch: 0.497[s] Speed: 257.5[samples/s] Peak mem: 27.9GB
+2026-10-04 15:50:10,403 transreid.train INFO: Epoch[63] Iteration[50/93] Loss: 7.189 (reid 0.481, kd 6.708), Acc: 0.944, Grad: 16.11, Base Lr: 1.94e-04 | dino 6.714, teacher_temp 0.07, koleo -0.06367, teacher_entropy 6.237, teacher_marginal_entropy 7.625, student_entropy 6.698, student_marginal_entropy 7.545, student_prototypes_used 62, teacher_prototypes_used 177, student_feat_std 0.03356, student_teacher_proto_agreement 0.3203
+2026-10-04 15:50:30,030 transreid.train INFO: Epoch 63 done. Time per batch: 0.499[s] Speed: 256.8[samples/s] Peak mem: 27.9GB
+2026-10-04 15:50:59,430 transreid.train INFO: Epoch[64] Iteration[50/93] Loss: 7.169 (reid 0.464, kd 6.705), Acc: 0.943, Grad: 16.77, Base Lr: 1.92e-04 | dino 6.713, teacher_temp 0.07, koleo -0.07631, teacher_entropy 6.229, teacher_marginal_entropy 7.625, student_entropy 6.691, student_marginal_entropy 7.528, student_prototypes_used 71, teacher_prototypes_used 174, student_feat_std 0.03413, student_teacher_proto_agreement 0.2812
+2026-10-04 15:51:19,132 transreid.train INFO: Epoch 64 done. Time per batch: 0.498[s] Speed: 256.8[samples/s] Peak mem: 27.9GB
+2026-10-04 15:51:48,259 transreid.train INFO: Epoch[65] Iteration[50/93] Loss: 7.189 (reid 0.485, kd 6.704), Acc: 0.942, Grad: 15.81, Base Lr: 1.90e-04 | dino 6.711, teacher_temp 0.07, koleo -0.07683, teacher_entropy 6.226, teacher_marginal_entropy 7.625, student_entropy 6.718, student_marginal_entropy 7.546, student_prototypes_used 69, teacher_prototypes_used 168, student_feat_std 0.03383, student_teacher_proto_agreement 0.3906
+2026-10-04 15:52:07,886 transreid.train INFO: Epoch 65 done. Time per batch: 0.495[s] Speed: 258.8[samples/s] Peak mem: 27.9GB
+2026-10-04 15:52:36,740 transreid.train INFO: Epoch[66] Iteration[50/93] Loss: 7.163 (reid 0.458, kd 6.706), Acc: 0.952, Grad: 16.86, Base Lr: 1.89e-04 | dino 6.712, teacher_temp 0.07, koleo -0.06582, teacher_entropy 6.256, teacher_marginal_entropy 7.625, student_entropy 6.734, student_marginal_entropy 7.513, student_prototypes_used 65, teacher_prototypes_used 160, student_feat_std 0.0333, student_teacher_proto_agreement 0.3281
+2026-10-04 15:52:56,351 transreid.train INFO: Epoch 66 done. Time per batch: 0.496[s] Speed: 257.9[samples/s] Peak mem: 27.9GB
+2026-10-04 15:53:25,267 transreid.train INFO: Epoch[67] Iteration[50/93] Loss: 7.089 (reid 0.396, kd 6.693), Acc: 0.952, Grad: 14.09, Base Lr: 1.87e-04 | dino 6.702, teacher_temp 0.07, koleo -0.08265, teacher_entropy 6.232, teacher_marginal_entropy 7.624, student_entropy 6.623, student_marginal_entropy 7.501, student_prototypes_used 66, teacher_prototypes_used 174, student_feat_std 0.03399, student_teacher_proto_agreement 0.3047
+2026-10-04 15:53:45,361 transreid.train INFO: Epoch 67 done. Time per batch: 0.500[s] Speed: 256.2[samples/s] Peak mem: 27.9GB
+2026-10-04 15:54:14,218 transreid.train INFO: Epoch[68] Iteration[50/93] Loss: 7.135 (reid 0.443, kd 6.693), Acc: 0.951, Grad: 15.59, Base Lr: 1.85e-04 | dino 6.7, teacher_temp 0.07, koleo -0.07844, teacher_entropy 6.242, teacher_marginal_entropy 7.625, student_entropy 6.673, student_marginal_entropy 7.541, student_prototypes_used 59, teacher_prototypes_used 159, student_feat_std 0.03436, student_teacher_proto_agreement 0.3516
+2026-10-04 15:54:34,344 transreid.train INFO: Epoch 68 done. Time per batch: 0.501[s] Speed: 255.2[samples/s] Peak mem: 27.9GB
+2026-10-04 15:55:03,685 transreid.train INFO: Epoch[69] Iteration[50/93] Loss: 7.076 (reid 0.388, kd 6.688), Acc: 0.952, Grad: 14.94, Base Lr: 1.84e-04 | dino 6.696, teacher_temp 0.07, koleo -0.08396, teacher_entropy 6.277, teacher_marginal_entropy 7.625, student_entropy 6.663, student_marginal_entropy 7.509, student_prototypes_used 61, teacher_prototypes_used 165, student_feat_std 0.03385, student_teacher_proto_agreement 0.3984
+2026-10-04 15:55:23,842 transreid.train INFO: Epoch 69 done. Time per batch: 0.504[s] Speed: 254.0[samples/s] Peak mem: 27.9GB
+2026-10-04 15:55:53,037 transreid.train INFO: Epoch[70] Iteration[50/93] Loss: 7.042 (reid 0.362, kd 6.680), Acc: 0.956, Grad: 15.25, Base Lr: 1.82e-04 | dino 6.689, teacher_temp 0.07, koleo -0.0862, teacher_entropy 6.219, teacher_marginal_entropy 7.625, student_entropy 6.668, student_marginal_entropy 7.544, student_prototypes_used 62, teacher_prototypes_used 176, student_feat_std 0.03392, student_teacher_proto_agreement 0.2891
+2026-10-04 15:56:13,140 transreid.train INFO: Epoch 70 done. Time per batch: 0.501[s] Speed: 255.3[samples/s] Peak mem: 27.9GB
+2026-10-04 15:56:49,421 transreid.train INFO: Validation Results - Epoch: 70
+2026-10-04 15:56:49,422 transreid.train INFO: mAP: 28.2%
+2026-10-04 15:56:49,422 transreid.train INFO: CMC curve, Rank-1  :48.3%
+2026-10-04 15:56:49,423 transreid.train INFO: CMC curve, Rank-5  :71.2%
+2026-10-04 15:56:49,423 transreid.train INFO: CMC curve, Rank-10 :79.4%
+2026-10-04 15:57:18,166 transreid.train INFO: Epoch[71] Iteration[50/93] Loss: 7.045 (reid 0.372, kd 6.673), Acc: 0.952, Grad: 14.60, Base Lr: 1.80e-04 | dino 6.683, teacher_temp 0.07, koleo -0.09209, teacher_entropy 6.284, teacher_marginal_entropy 7.625, student_entropy 6.71, student_marginal_entropy 7.53, student_prototypes_used 66, teacher_prototypes_used 173, student_feat_std 0.03402, student_teacher_proto_agreement 0.3516
+2026-10-04 15:57:38,337 transreid.train INFO: Epoch 71 done. Time per batch: 0.503[s] Speed: 254.6[samples/s] Peak mem: 27.9GB
+2026-10-04 15:58:07,814 transreid.train INFO: Epoch[72] Iteration[50/93] Loss: 7.071 (reid 0.387, kd 6.684), Acc: 0.951, Grad: 14.93, Base Lr: 1.78e-04 | dino 6.693, teacher_temp 0.07, koleo -0.0863, teacher_entropy 6.205, teacher_marginal_entropy 7.625, student_entropy 6.669, student_marginal_entropy 7.53, student_prototypes_used 63, teacher_prototypes_used 175, student_feat_std 0.03392, student_teacher_proto_agreement 0.2656
+2026-10-04 15:58:27,503 transreid.train INFO: Epoch 72 done. Time per batch: 0.499[s] Speed: 256.6[samples/s] Peak mem: 27.9GB
+2026-10-04 15:58:57,136 transreid.train INFO: Epoch[73] Iteration[50/93] Loss: 7.059 (reid 0.377, kd 6.683), Acc: 0.951, Grad: 14.48, Base Lr: 1.77e-04 | dino 6.692, teacher_temp 0.07, koleo -0.09101, teacher_entropy 6.306, teacher_marginal_entropy 7.625, student_entropy 6.698, student_marginal_entropy 7.529, student_prototypes_used 62, teacher_prototypes_used 172, student_feat_std 0.03436, student_teacher_proto_agreement 0.25
+2026-10-04 15:59:16,849 transreid.train INFO: Epoch 73 done. Time per batch: 0.501[s] Speed: 255.7[samples/s] Peak mem: 27.9GB
+2026-10-04 15:59:45,884 transreid.train INFO: Epoch[74] Iteration[50/93] Loss: 7.040 (reid 0.361, kd 6.679), Acc: 0.958, Grad: 15.60, Base Lr: 1.75e-04 | dino 6.688, teacher_temp 0.07, koleo -0.09032, teacher_entropy 6.276, teacher_marginal_entropy 7.625, student_entropy 6.72, student_marginal_entropy 7.552, student_prototypes_used 63, teacher_prototypes_used 160, student_feat_std 0.0344, student_teacher_proto_agreement 0.3281
+2026-10-04 16:00:06,004 transreid.train INFO: Epoch 74 done. Time per batch: 0.502[s] Speed: 255.2[samples/s] Peak mem: 27.9GB
+2026-10-04 16:00:35,180 transreid.train INFO: Epoch[75] Iteration[50/93] Loss: 7.005 (reid 0.343, kd 6.662), Acc: 0.957, Grad: 13.80, Base Lr: 1.73e-04 | dino 6.672, teacher_temp 0.07, koleo -0.09647, teacher_entropy 6.245, teacher_marginal_entropy 7.625, student_entropy 6.701, student_marginal_entropy 7.557, student_prototypes_used 60, teacher_prototypes_used 187, student_feat_std 0.0344, student_teacher_proto_agreement 0.3203
+2026-10-04 16:00:54,816 transreid.train INFO: Epoch 75 done. Time per batch: 0.497[s] Speed: 257.3[samples/s] Peak mem: 27.9GB
+2026-10-04 16:01:23,930 transreid.train INFO: Epoch[76] Iteration[50/93] Loss: 7.004 (reid 0.331, kd 6.672), Acc: 0.961, Grad: 14.59, Base Lr: 1.71e-04 | dino 6.681, teacher_temp 0.07, koleo -0.09291, teacher_entropy 6.29, teacher_marginal_entropy 7.625, student_entropy 6.692, student_marginal_entropy 7.548, student_prototypes_used 58, teacher_prototypes_used 171, student_feat_std 0.03436, student_teacher_proto_agreement 0.3672
+2026-10-04 16:01:44,018 transreid.train INFO: Epoch 76 done. Time per batch: 0.502[s] Speed: 255.2[samples/s] Peak mem: 27.9GB
+2026-10-04 16:02:13,391 transreid.train INFO: Epoch[77] Iteration[50/93] Loss: 6.984 (reid 0.327, kd 6.657), Acc: 0.956, Grad: 13.89, Base Lr: 1.69e-04 | dino 6.668, teacher_temp 0.07, koleo -0.1055, teacher_entropy 6.27, teacher_marginal_entropy 7.625, student_entropy 6.695, student_marginal_entropy 7.542, student_prototypes_used 66, teacher_prototypes_used 170, student_feat_std 0.0341, student_teacher_proto_agreement 0.3203
+2026-10-04 16:02:33,544 transreid.train INFO: Epoch 77 done. Time per batch: 0.502[s] Speed: 254.8[samples/s] Peak mem: 27.9GB
+2026-10-04 16:03:02,707 transreid.train INFO: Epoch[78] Iteration[50/93] Loss: 7.011 (reid 0.346, kd 6.665), Acc: 0.957, Grad: 14.31, Base Lr: 1.68e-04 | dino 6.674, teacher_temp 0.07, koleo -0.09415, teacher_entropy 6.241, teacher_marginal_entropy 7.625, student_entropy 6.684, student_marginal_entropy 7.545, student_prototypes_used 63, teacher_prototypes_used 175, student_feat_std 0.03412, student_teacher_proto_agreement 0.3359
+2026-10-04 16:03:22,862 transreid.train INFO: Epoch 78 done. Time per batch: 0.502[s] Speed: 254.9[samples/s] Peak mem: 27.9GB
+2026-10-04 16:03:51,901 transreid.train INFO: Epoch[79] Iteration[50/93] Loss: 6.968 (reid 0.324, kd 6.644), Acc: 0.959, Grad: 14.18, Base Lr: 1.66e-04 | dino 6.654, teacher_temp 0.07, koleo -0.1074, teacher_entropy 6.235, teacher_marginal_entropy 7.625, student_entropy 6.688, student_marginal_entropy 7.555, student_prototypes_used 54, teacher_prototypes_used 178, student_feat_std 0.0342, student_teacher_proto_agreement 0.2656
+2026-10-04 16:04:11,536 transreid.train INFO: Epoch 79 done. Time per batch: 0.495[s] Speed: 258.5[samples/s] Peak mem: 27.9GB
+2026-10-04 16:04:40,274 transreid.train INFO: Epoch[80] Iteration[50/93] Loss: 6.949 (reid 0.290, kd 6.659), Acc: 0.960, Grad: 13.65, Base Lr: 1.64e-04 | dino 6.669, teacher_temp 0.07, koleo -0.1034, teacher_entropy 6.277, teacher_marginal_entropy 7.625, student_entropy 6.698, student_marginal_entropy 7.542, student_prototypes_used 56, teacher_prototypes_used 167, student_feat_std 0.0341, student_teacher_proto_agreement 0.3594
+2026-10-04 16:04:59,898 transreid.train INFO: Epoch 80 done. Time per batch: 0.495[s] Speed: 258.5[samples/s] Peak mem: 27.9GB
+2026-10-04 16:05:36,678 transreid.train INFO: Validation Results - Epoch: 80
+2026-10-04 16:05:36,679 transreid.train INFO: mAP: 27.4%
+2026-10-04 16:05:36,680 transreid.train INFO: CMC curve, Rank-1  :47.7%
+2026-10-04 16:05:36,680 transreid.train INFO: CMC curve, Rank-5  :70.8%
+2026-10-04 16:05:36,680 transreid.train INFO: CMC curve, Rank-10 :79.8%
+2026-10-04 16:06:05,534 transreid.train INFO: Epoch[81] Iteration[50/93] Loss: 6.978 (reid 0.332, kd 6.646), Acc: 0.957, Grad: 14.13, Base Lr: 1.62e-04 | dino 6.657, teacher_temp 0.07, koleo -0.1041, teacher_entropy 6.203, teacher_marginal_entropy 7.625, student_entropy 6.66, student_marginal_entropy 7.557, student_prototypes_used 71, teacher_prototypes_used 176, student_feat_std 0.03428, student_teacher_proto_agreement 0.3203
+2026-10-04 16:06:25,139 transreid.train INFO: Epoch 81 done. Time per batch: 0.497[s] Speed: 257.8[samples/s] Peak mem: 27.9GB
+2026-10-04 16:06:54,462 transreid.train INFO: Epoch[82] Iteration[50/93] Loss: 6.947 (reid 0.296, kd 6.651), Acc: 0.959, Grad: 13.33, Base Lr: 1.60e-04 | dino 6.662, teacher_temp 0.07, koleo -0.1053, teacher_entropy 6.161, teacher_marginal_entropy 7.625, student_entropy 6.655, student_marginal_entropy 7.557, student_prototypes_used 70, teacher_prototypes_used 183, student_feat_std 0.0343, student_teacher_proto_agreement 0.2656
+2026-10-04 16:07:14,129 transreid.train INFO: Epoch 82 done. Time per batch: 0.498[s] Speed: 256.9[samples/s] Peak mem: 27.9GB
+2026-10-04 16:07:43,593 transreid.train INFO: Epoch[83] Iteration[50/93] Loss: 6.962 (reid 0.320, kd 6.642), Acc: 0.961, Grad: 13.34, Base Lr: 1.58e-04 | dino 6.652, teacher_temp 0.07, koleo -0.1056, teacher_entropy 6.213, teacher_marginal_entropy 7.625, student_entropy 6.66, student_marginal_entropy 7.556, student_prototypes_used 56, teacher_prototypes_used 174, student_feat_std 0.03453, student_teacher_proto_agreement 0.3125
+2026-10-04 16:08:03,229 transreid.train INFO: Epoch 83 done. Time per batch: 0.498[s] Speed: 257.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:08:32,464 transreid.train INFO: Epoch[84] Iteration[50/93] Loss: 6.883 (reid 0.251, kd 6.632), Acc: 0.964, Grad: 12.43, Base Lr: 1.56e-04 | dino 6.643, teacher_temp 0.07, koleo -0.1091, teacher_entropy 6.212, teacher_marginal_entropy 7.625, student_entropy 6.655, student_marginal_entropy 7.554, student_prototypes_used 54, teacher_prototypes_used 173, student_feat_std 0.03459, student_teacher_proto_agreement 0.3125
+2026-10-04 16:08:52,103 transreid.train INFO: Epoch 84 done. Time per batch: 0.496[s] Speed: 257.8[samples/s] Peak mem: 27.9GB
+2026-10-04 16:09:20,903 transreid.train INFO: Epoch[85] Iteration[50/93] Loss: 6.923 (reid 0.285, kd 6.638), Acc: 0.964, Grad: 13.00, Base Lr: 1.54e-04 | dino 6.649, teacher_temp 0.07, koleo -0.1099, teacher_entropy 6.196, teacher_marginal_entropy 7.625, student_entropy 6.676, student_marginal_entropy 7.564, student_prototypes_used 67, teacher_prototypes_used 165, student_feat_std 0.03449, student_teacher_proto_agreement 0.2891
+2026-10-04 16:09:40,554 transreid.train INFO: Epoch 85 done. Time per batch: 0.496[s] Speed: 257.9[samples/s] Peak mem: 27.9GB
+2026-10-04 16:10:09,486 transreid.train INFO: Epoch[86] Iteration[50/93] Loss: 6.892 (reid 0.259, kd 6.633), Acc: 0.966, Grad: 13.13, Base Lr: 1.52e-04 | dino 6.645, teacher_temp 0.07, koleo -0.1129, teacher_entropy 6.262, teacher_marginal_entropy 7.625, student_entropy 6.649, student_marginal_entropy 7.534, student_prototypes_used 60, teacher_prototypes_used 179, student_feat_std 0.03444, student_teacher_proto_agreement 0.3125
+2026-10-04 16:10:29,144 transreid.train INFO: Epoch 86 done. Time per batch: 0.496[s] Speed: 258.0[samples/s] Peak mem: 27.9GB
+2026-10-04 16:10:58,352 transreid.train INFO: Epoch[87] Iteration[50/93] Loss: 6.910 (reid 0.271, kd 6.639), Acc: 0.965, Grad: 13.12, Base Lr: 1.51e-04 | dino 6.65, teacher_temp 0.07, koleo -0.1133, teacher_entropy 6.283, teacher_marginal_entropy 7.625, student_entropy 6.688, student_marginal_entropy 7.548, student_prototypes_used 57, teacher_prototypes_used 162, student_feat_std 0.0346, student_teacher_proto_agreement 0.3906
+2026-10-04 16:11:18,420 transreid.train INFO: Epoch 87 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 16:11:47,585 transreid.train INFO: Epoch[88] Iteration[50/93] Loss: 6.867 (reid 0.230, kd 6.638), Acc: 0.968, Grad: 11.93, Base Lr: 1.49e-04 | dino 6.65, teacher_temp 0.07, koleo -0.1181, teacher_entropy 6.234, teacher_marginal_entropy 7.625, student_entropy 6.66, student_marginal_entropy 7.542, student_prototypes_used 51, teacher_prototypes_used 171, student_feat_std 0.03445, student_teacher_proto_agreement 0.2891
+2026-10-04 16:12:07,142 transreid.train INFO: Epoch 88 done. Time per batch: 0.496[s] Speed: 258.3[samples/s] Peak mem: 27.9GB
+2026-10-04 16:12:36,232 transreid.train INFO: Epoch[89] Iteration[50/93] Loss: 6.888 (reid 0.255, kd 6.633), Acc: 0.965, Grad: 12.72, Base Lr: 1.47e-04 | dino 6.645, teacher_temp 0.07, koleo -0.1143, teacher_entropy 6.264, teacher_marginal_entropy 7.625, student_entropy 6.679, student_marginal_entropy 7.549, student_prototypes_used 57, teacher_prototypes_used 162, student_feat_std 0.03461, student_teacher_proto_agreement 0.3438
+2026-10-04 16:12:56,334 transreid.train INFO: Epoch 89 done. Time per batch: 0.500[s] Speed: 256.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:13:25,914 transreid.train INFO: Epoch[90] Iteration[50/93] Loss: 6.898 (reid 0.270, kd 6.627), Acc: 0.965, Grad: 13.30, Base Lr: 1.45e-04 | dino 6.639, teacher_temp 0.07, koleo -0.1157, teacher_entropy 6.206, teacher_marginal_entropy 7.625, student_entropy 6.691, student_marginal_entropy 7.561, student_prototypes_used 59, teacher_prototypes_used 169, student_feat_std 0.03443, student_teacher_proto_agreement 0.3516
+2026-10-04 16:13:45,632 transreid.train INFO: Epoch 90 done. Time per batch: 0.500[s] Speed: 256.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:14:21,960 transreid.train INFO: Validation Results - Epoch: 90
+2026-10-04 16:14:21,961 transreid.train INFO: mAP: 27.9%
+2026-10-04 16:14:21,961 transreid.train INFO: CMC curve, Rank-1  :48.7%
+2026-10-04 16:14:21,962 transreid.train INFO: CMC curve, Rank-5  :72.0%
+2026-10-04 16:14:21,962 transreid.train INFO: CMC curve, Rank-10 :80.2%
+2026-10-04 16:14:51,107 transreid.train INFO: Epoch[91] Iteration[50/93] Loss: 6.848 (reid 0.222, kd 6.627), Acc: 0.969, Grad: 11.76, Base Lr: 1.43e-04 | dino 6.638, teacher_temp 0.07, koleo -0.1157, teacher_entropy 6.243, teacher_marginal_entropy 7.625, student_entropy 6.623, student_marginal_entropy 7.534, student_prototypes_used 54, teacher_prototypes_used 180, student_feat_std 0.03455, student_teacher_proto_agreement 0.3516
+2026-10-04 16:15:10,710 transreid.train INFO: Epoch 91 done. Time per batch: 0.497[s] Speed: 257.5[samples/s] Peak mem: 27.9GB
+2026-10-04 16:15:39,590 transreid.train INFO: Epoch[92] Iteration[50/93] Loss: 6.863 (reid 0.235, kd 6.628), Acc: 0.970, Grad: 12.44, Base Lr: 1.41e-04 | dino 6.64, teacher_temp 0.07, koleo -0.125, teacher_entropy 6.238, teacher_marginal_entropy 7.625, student_entropy 6.652, student_marginal_entropy 7.525, student_prototypes_used 60, teacher_prototypes_used 181, student_feat_std 0.03431, student_teacher_proto_agreement 0.3594
+2026-10-04 16:15:59,599 transreid.train INFO: Epoch 92 done. Time per batch: 0.501[s] Speed: 255.7[samples/s] Peak mem: 27.9GB
+2026-10-04 16:16:28,570 transreid.train INFO: Epoch[93] Iteration[50/93] Loss: 6.836 (reid 0.218, kd 6.619), Acc: 0.974, Grad: 12.00, Base Lr: 1.39e-04 | dino 6.631, teacher_temp 0.07, koleo -0.1255, teacher_entropy 6.267, teacher_marginal_entropy 7.625, student_entropy 6.673, student_marginal_entropy 7.537, student_prototypes_used 58, teacher_prototypes_used 165, student_feat_std 0.03445, student_teacher_proto_agreement 0.3438
+2026-10-04 16:16:48,646 transreid.train INFO: Epoch 93 done. Time per batch: 0.502[s] Speed: 254.7[samples/s] Peak mem: 27.9GB
+2026-10-04 16:17:17,911 transreid.train INFO: Epoch[94] Iteration[50/93] Loss: 6.837 (reid 0.210, kd 6.627), Acc: 0.973, Grad: 11.24, Base Lr: 1.37e-04 | dino 6.64, teacher_temp 0.07, koleo -0.1236, teacher_entropy 6.19, teacher_marginal_entropy 7.625, student_entropy 6.664, student_marginal_entropy 7.552, student_prototypes_used 59, teacher_prototypes_used 173, student_feat_std 0.03432, student_teacher_proto_agreement 0.3047
+2026-10-04 16:17:37,551 transreid.train INFO: Epoch 94 done. Time per batch: 0.497[s] Speed: 257.4[samples/s] Peak mem: 27.9GB
+2026-10-04 16:18:06,596 transreid.train INFO: Epoch[95] Iteration[50/93] Loss: 6.842 (reid 0.217, kd 6.624), Acc: 0.969, Grad: 12.57, Base Lr: 1.35e-04 | dino 6.637, teacher_temp 0.07, koleo -0.125, teacher_entropy 6.252, teacher_marginal_entropy 7.625, student_entropy 6.662, student_marginal_entropy 7.544, student_prototypes_used 60, teacher_prototypes_used 165, student_feat_std 0.03438, student_teacher_proto_agreement 0.3281
+2026-10-04 16:18:26,196 transreid.train INFO: Epoch 95 done. Time per batch: 0.496[s] Speed: 258.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:18:54,922 transreid.train INFO: Epoch[96] Iteration[50/93] Loss: 6.837 (reid 0.213, kd 6.625), Acc: 0.973, Grad: 11.60, Base Lr: 1.33e-04 | dino 6.637, teacher_temp 0.07, koleo -0.1264, teacher_entropy 6.301, teacher_marginal_entropy 7.625, student_entropy 6.686, student_marginal_entropy 7.544, student_prototypes_used 57, teacher_prototypes_used 165, student_feat_std 0.03452, student_teacher_proto_agreement 0.3906
+2026-10-04 16:19:15,013 transreid.train INFO: Epoch 96 done. Time per batch: 0.500[s] Speed: 255.8[samples/s] Peak mem: 27.9GB
+2026-10-04 16:19:44,248 transreid.train INFO: Epoch[97] Iteration[50/93] Loss: 6.824 (reid 0.216, kd 6.608), Acc: 0.973, Grad: 12.01, Base Lr: 1.31e-04 | dino 6.621, teacher_temp 0.07, koleo -0.1266, teacher_entropy 6.185, teacher_marginal_entropy 7.625, student_entropy 6.601, student_marginal_entropy 7.539, student_prototypes_used 59, teacher_prototypes_used 173, student_feat_std 0.0346, student_teacher_proto_agreement 0.2578
+2026-10-04 16:20:03,831 transreid.train INFO: Epoch 97 done. Time per batch: 0.496[s] Speed: 258.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:20:32,744 transreid.train INFO: Epoch[98] Iteration[50/93] Loss: 6.805 (reid 0.183, kd 6.621), Acc: 0.976, Grad: 10.82, Base Lr: 1.29e-04 | dino 6.634, teacher_temp 0.07, koleo -0.1248, teacher_entropy 6.233, teacher_marginal_entropy 7.625, student_entropy 6.644, student_marginal_entropy 7.542, student_prototypes_used 63, teacher_prototypes_used 179, student_feat_std 0.03473, student_teacher_proto_agreement 0.4297
+2026-10-04 16:20:52,407 transreid.train INFO: Epoch 98 done. Time per batch: 0.496[s] Speed: 257.9[samples/s] Peak mem: 27.9GB
+2026-10-04 16:21:21,368 transreid.train INFO: Epoch[99] Iteration[50/93] Loss: 6.808 (reid 0.194, kd 6.614), Acc: 0.970, Grad: 11.30, Base Lr: 1.27e-04 | dino 6.627, teacher_temp 0.07, koleo -0.1297, teacher_entropy 6.241, teacher_marginal_entropy 7.625, student_entropy 6.684, student_marginal_entropy 7.551, student_prototypes_used 55, teacher_prototypes_used 181, student_feat_std 0.03458, student_teacher_proto_agreement 0.2891
+2026-10-04 16:21:40,997 transreid.train INFO: Epoch 99 done. Time per batch: 0.496[s] Speed: 258.3[samples/s] Peak mem: 27.9GB
+2026-10-04 16:22:09,943 transreid.train INFO: Epoch[100] Iteration[50/93] Loss: 6.792 (reid 0.185, kd 6.607), Acc: 0.978, Grad: 10.31, Base Lr: 1.25e-04 | dino 6.62, teacher_temp 0.07, koleo -0.1314, teacher_entropy 6.262, teacher_marginal_entropy 7.625, student_entropy 6.679, student_marginal_entropy 7.549, student_prototypes_used 58, teacher_prototypes_used 173, student_feat_std 0.03449, student_teacher_proto_agreement 0.3203
+2026-10-04 16:22:29,512 transreid.train INFO: Epoch 100 done. Time per batch: 0.497[s] Speed: 257.8[samples/s] Peak mem: 27.9GB
+2026-10-04 16:23:05,512 transreid.train INFO: Validation Results - Epoch: 100
+2026-10-04 16:23:05,512 transreid.train INFO: mAP: 28.5%
+2026-10-04 16:23:05,513 transreid.train INFO: CMC curve, Rank-1  :48.0%
+2026-10-04 16:23:05,513 transreid.train INFO: CMC curve, Rank-5  :70.2%
+2026-10-04 16:23:05,514 transreid.train INFO: CMC curve, Rank-10 :79.7%
+2026-10-04 16:23:34,417 transreid.train INFO: Epoch[101] Iteration[50/93] Loss: 6.759 (reid 0.156, kd 6.603), Acc: 0.977, Grad: 9.51, Base Lr: 1.23e-04 | dino 6.616, teacher_temp 0.07, koleo -0.1355, teacher_entropy 6.266, teacher_marginal_entropy 7.625, student_entropy 6.633, student_marginal_entropy 7.529, student_prototypes_used 59, teacher_prototypes_used 167, student_feat_std 0.03471, student_teacher_proto_agreement 0.3906
+2026-10-04 16:23:53,998 transreid.train INFO: Epoch 101 done. Time per batch: 0.497[s] Speed: 257.8[samples/s] Peak mem: 27.9GB
+2026-10-04 16:24:23,198 transreid.train INFO: Epoch[102] Iteration[50/93] Loss: 6.806 (reid 0.192, kd 6.613), Acc: 0.973, Grad: 10.95, Base Lr: 1.21e-04 | dino 6.627, teacher_temp 0.07, koleo -0.1325, teacher_entropy 6.216, teacher_marginal_entropy 7.625, student_entropy 6.629, student_marginal_entropy 7.541, student_prototypes_used 62, teacher_prototypes_used 179, student_feat_std 0.03458, student_teacher_proto_agreement 0.3125
+2026-10-04 16:24:42,787 transreid.train INFO: Epoch 102 done. Time per batch: 0.495[s] Speed: 258.4[samples/s] Peak mem: 27.9GB
+2026-10-04 16:25:11,981 transreid.train INFO: Epoch[103] Iteration[50/93] Loss: 6.768 (reid 0.166, kd 6.602), Acc: 0.979, Grad: 9.77, Base Lr: 1.19e-04 | dino 6.616, teacher_temp 0.07, koleo -0.1386, teacher_entropy 6.234, teacher_marginal_entropy 7.625, student_entropy 6.65, student_marginal_entropy 7.545, student_prototypes_used 60, teacher_prototypes_used 170, student_feat_std 0.03453, student_teacher_proto_agreement 0.3906
+2026-10-04 16:25:31,548 transreid.train INFO: Epoch 103 done. Time per batch: 0.495[s] Speed: 258.7[samples/s] Peak mem: 27.9GB
+2026-10-04 16:26:00,385 transreid.train INFO: Epoch[104] Iteration[50/93] Loss: 6.816 (reid 0.202, kd 6.615), Acc: 0.972, Grad: 12.17, Base Lr: 1.17e-04 | dino 6.628, teacher_temp 0.07, koleo -0.131, teacher_entropy 6.233, teacher_marginal_entropy 7.625, student_entropy 6.643, student_marginal_entropy 7.547, student_prototypes_used 53, teacher_prototypes_used 176, student_feat_std 0.03468, student_teacher_proto_agreement 0.3828
+2026-10-04 16:26:19,971 transreid.train INFO: Epoch 104 done. Time per batch: 0.496[s] Speed: 258.2[samples/s] Peak mem: 27.9GB
+2026-10-04 16:26:49,547 transreid.train INFO: Epoch[105] Iteration[50/93] Loss: 6.754 (reid 0.155, kd 6.598), Acc: 0.981, Grad: 11.25, Base Lr: 1.15e-04 | dino 6.612, teacher_temp 0.07, koleo -0.1346, teacher_entropy 6.244, teacher_marginal_entropy 7.625, student_entropy 6.666, student_marginal_entropy 7.55, student_prototypes_used 58, teacher_prototypes_used 171, student_feat_std 0.03458, student_teacher_proto_agreement 0.375
+2026-10-04 16:27:09,148 transreid.train INFO: Epoch 105 done. Time per batch: 0.498[s] Speed: 257.2[samples/s] Peak mem: 27.9GB
+2026-10-04 16:27:39,381 transreid.train INFO: Epoch[106] Iteration[50/93] Loss: 6.773 (reid 0.168, kd 6.605), Acc: 0.978, Grad: 10.76, Base Lr: 1.14e-04 | dino 6.618, teacher_temp 0.07, koleo -0.136, teacher_entropy 6.279, teacher_marginal_entropy 7.625, student_entropy 6.672, student_marginal_entropy 7.551, student_prototypes_used 61, teacher_prototypes_used 171, student_feat_std 0.03451, student_teacher_proto_agreement 0.3672
+2026-10-04 16:27:59,143 transreid.train INFO: Epoch 106 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 16:28:28,875 transreid.train INFO: Epoch[107] Iteration[50/93] Loss: 6.770 (reid 0.168, kd 6.602), Acc: 0.975, Grad: 10.52, Base Lr: 1.12e-04 | dino 6.615, teacher_temp 0.07, koleo -0.136, teacher_entropy 6.254, teacher_marginal_entropy 7.625, student_entropy 6.648, student_marginal_entropy 7.534, student_prototypes_used 64, teacher_prototypes_used 175, student_feat_std 0.03464, student_teacher_proto_agreement 0.3984
+2026-10-04 16:28:48,604 transreid.train INFO: Epoch 107 done. Time per batch: 0.501[s] Speed: 255.6[samples/s] Peak mem: 27.9GB
+2026-10-04 16:29:18,251 transreid.train INFO: Epoch[108] Iteration[50/93] Loss: 6.761 (reid 0.157, kd 6.604), Acc: 0.978, Grad: 10.60, Base Lr: 1.10e-04 | dino 6.618, teacher_temp 0.07, koleo -0.1393, teacher_entropy 6.286, teacher_marginal_entropy 7.625, student_entropy 6.669, student_marginal_entropy 7.544, student_prototypes_used 59, teacher_prototypes_used 167, student_feat_std 0.03468, student_teacher_proto_agreement 0.375
+2026-10-04 16:29:38,417 transreid.train INFO: Epoch 108 done. Time per batch: 0.504[s] Speed: 254.0[samples/s] Peak mem: 27.9GB
+2026-10-04 16:30:07,956 transreid.train INFO: Epoch[109] Iteration[50/93] Loss: 6.752 (reid 0.156, kd 6.596), Acc: 0.979, Grad: 10.14, Base Lr: 1.08e-04 | dino 6.61, teacher_temp 0.07, koleo -0.1392, teacher_entropy 6.211, teacher_marginal_entropy 7.625, student_entropy 6.617, student_marginal_entropy 7.545, student_prototypes_used 53, teacher_prototypes_used 171, student_feat_std 0.03478, student_teacher_proto_agreement 0.3203
+2026-10-04 16:30:27,648 transreid.train INFO: Epoch 109 done. Time per batch: 0.498[s] Speed: 257.0[samples/s] Peak mem: 27.9GB
+2026-10-04 16:30:57,076 transreid.train INFO: Epoch[110] Iteration[50/93] Loss: 6.745 (reid 0.150, kd 6.595), Acc: 0.978, Grad: 9.22, Base Lr: 1.06e-04 | dino 6.609, teacher_temp 0.07, koleo -0.1428, teacher_entropy 6.23, teacher_marginal_entropy 7.625, student_entropy 6.637, student_marginal_entropy 7.544, student_prototypes_used 57, teacher_prototypes_used 175, student_feat_std 0.03478, student_teacher_proto_agreement 0.3203
+2026-10-04 16:31:17,175 transreid.train INFO: Epoch 110 done. Time per batch: 0.502[s] Speed: 255.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:31:53,505 transreid.train INFO: Validation Results - Epoch: 110
+2026-10-04 16:31:53,506 transreid.train INFO: mAP: 28.3%
+2026-10-04 16:31:53,507 transreid.train INFO: CMC curve, Rank-1  :47.7%
+2026-10-04 16:31:53,507 transreid.train INFO: CMC curve, Rank-5  :70.8%
+2026-10-04 16:31:53,507 transreid.train INFO: CMC curve, Rank-10 :79.6%
+2026-10-04 16:32:22,566 transreid.train INFO: Epoch[111] Iteration[50/93] Loss: 6.733 (reid 0.137, kd 6.596), Acc: 0.980, Grad: 9.31, Base Lr: 1.04e-04 | dino 6.611, teacher_temp 0.07, koleo -0.1478, teacher_entropy 6.272, teacher_marginal_entropy 7.625, student_entropy 6.671, student_marginal_entropy 7.548, student_prototypes_used 60, teacher_prototypes_used 176, student_feat_std 0.03463, student_teacher_proto_agreement 0.3438
+2026-10-04 16:32:42,225 transreid.train INFO: Epoch 111 done. Time per batch: 0.498[s] Speed: 257.2[samples/s] Peak mem: 27.9GB
+2026-10-04 16:33:11,844 transreid.train INFO: Epoch[112] Iteration[50/93] Loss: 6.755 (reid 0.163, kd 6.592), Acc: 0.975, Grad: 10.00, Base Lr: 1.02e-04 | dino 6.606, teacher_temp 0.07, koleo -0.1413, teacher_entropy 6.259, teacher_marginal_entropy 7.625, student_entropy 6.631, student_marginal_entropy 7.53, student_prototypes_used 56, teacher_prototypes_used 177, student_feat_std 0.03457, student_teacher_proto_agreement 0.3359
+2026-10-04 16:33:31,475 transreid.train INFO: Epoch 112 done. Time per batch: 0.499[s] Speed: 256.6[samples/s] Peak mem: 27.9GB
+2026-10-04 16:34:01,251 transreid.train INFO: Epoch[113] Iteration[50/93] Loss: 6.729 (reid 0.134, kd 6.596), Acc: 0.982, Grad: 8.74, Base Lr: 1.00e-04 | dino 6.61, teacher_temp 0.07, koleo -0.1449, teacher_entropy 6.28, teacher_marginal_entropy 7.625, student_entropy 6.676, student_marginal_entropy 7.547, student_prototypes_used 68, teacher_prototypes_used 184, student_feat_std 0.03463, student_teacher_proto_agreement 0.3672
+2026-10-04 16:34:21,345 transreid.train INFO: Epoch 113 done. Time per batch: 0.504[s] Speed: 253.9[samples/s] Peak mem: 27.9GB
+2026-10-04 16:34:50,919 transreid.train INFO: Epoch[114] Iteration[50/93] Loss: 6.703 (reid 0.117, kd 6.587), Acc: 0.983, Grad: 8.27, Base Lr: 9.80e-05 | dino 6.602, teacher_temp 0.07, koleo -0.1483, teacher_entropy 6.199, teacher_marginal_entropy 7.625, student_entropy 6.606, student_marginal_entropy 7.532, student_prototypes_used 56, teacher_prototypes_used 178, student_feat_std 0.03458, student_teacher_proto_agreement 0.3125
+2026-10-04 16:35:10,527 transreid.train INFO: Epoch 114 done. Time per batch: 0.498[s] Speed: 257.3[samples/s] Peak mem: 27.9GB
+2026-10-04 16:35:40,134 transreid.train INFO: Epoch[115] Iteration[50/93] Loss: 6.716 (reid 0.119, kd 6.598), Acc: 0.984, Grad: 8.72, Base Lr: 9.61e-05 | dino 6.612, teacher_temp 0.07, koleo -0.1438, teacher_entropy 6.252, teacher_marginal_entropy 7.625, student_entropy 6.663, student_marginal_entropy 7.549, student_prototypes_used 59, teacher_prototypes_used 177, student_feat_std 0.03449, student_teacher_proto_agreement 0.3438
+2026-10-04 16:35:59,747 transreid.train INFO: Epoch 115 done. Time per batch: 0.498[s] Speed: 257.2[samples/s] Peak mem: 27.9GB
+2026-10-04 16:36:29,469 transreid.train INFO: Epoch[116] Iteration[50/93] Loss: 6.724 (reid 0.132, kd 6.592), Acc: 0.981, Grad: 10.09, Base Lr: 9.42e-05 | dino 6.607, teacher_temp 0.07, koleo -0.1473, teacher_entropy 6.286, teacher_marginal_entropy 7.625, student_entropy 6.658, student_marginal_entropy 7.545, student_prototypes_used 57, teacher_prototypes_used 173, student_feat_std 0.0346, student_teacher_proto_agreement 0.3828
+2026-10-04 16:36:49,617 transreid.train INFO: Epoch 116 done. Time per batch: 0.505[s] Speed: 253.3[samples/s] Peak mem: 27.9GB
+2026-10-04 16:37:19,275 transreid.train INFO: Epoch[117] Iteration[50/93] Loss: 6.695 (reid 0.109, kd 6.586), Acc: 0.985, Grad: 8.01, Base Lr: 9.23e-05 | dino 6.601, teacher_temp 0.07, koleo -0.15, teacher_entropy 6.214, teacher_marginal_entropy 7.625, student_entropy 6.64, student_marginal_entropy 7.562, student_prototypes_used 67, teacher_prototypes_used 183, student_feat_std 0.03472, student_teacher_proto_agreement 0.3203
+2026-10-04 16:37:38,932 transreid.train INFO: Epoch 117 done. Time per batch: 0.497[s] Speed: 257.4[samples/s] Peak mem: 27.9GB
+2026-10-04 16:38:08,488 transreid.train INFO: Epoch[118] Iteration[50/93] Loss: 6.685 (reid 0.113, kd 6.572), Acc: 0.983, Grad: 8.51, Base Lr: 9.04e-05 | dino 6.587, teacher_temp 0.07, koleo -0.1507, teacher_entropy 6.233, teacher_marginal_entropy 7.625, student_entropy 6.662, student_marginal_entropy 7.553, student_prototypes_used 59, teacher_prototypes_used 166, student_feat_std 0.03482, student_teacher_proto_agreement 0.3281
+2026-10-04 16:38:28,124 transreid.train INFO: Epoch 118 done. Time per batch: 0.497[s] Speed: 257.4[samples/s] Peak mem: 27.9GB
+2026-10-04 16:38:57,766 transreid.train INFO: Epoch[119] Iteration[50/93] Loss: 6.682 (reid 0.110, kd 6.572), Acc: 0.983, Grad: 7.95, Base Lr: 8.86e-05 | dino 6.588, teacher_temp 0.07, koleo -0.1557, teacher_entropy 6.203, teacher_marginal_entropy 7.625, student_entropy 6.622, student_marginal_entropy 7.544, student_prototypes_used 62, teacher_prototypes_used 173, student_feat_std 0.0349, student_teacher_proto_agreement 0.3203
+2026-10-04 16:39:17,363 transreid.train INFO: Epoch 119 done. Time per batch: 0.498[s] Speed: 256.9[samples/s] Peak mem: 27.9GB
+2026-10-04 16:39:47,086 transreid.train INFO: Epoch[120] Iteration[50/93] Loss: 6.669 (reid 0.091, kd 6.579), Acc: 0.985, Grad: 7.07, Base Lr: 8.67e-05 | dino 6.594, teacher_temp 0.07, koleo -0.1568, teacher_entropy 6.245, teacher_marginal_entropy 7.625, student_entropy 6.601, student_marginal_entropy 7.514, student_prototypes_used 68, teacher_prototypes_used 171, student_feat_std 0.03481, student_teacher_proto_agreement 0.4375
+2026-10-04 16:40:07,152 transreid.train INFO: Epoch 120 done. Time per batch: 0.503[s] Speed: 254.7[samples/s] Peak mem: 27.9GB
+2026-10-04 16:40:43,395 transreid.train INFO: Validation Results - Epoch: 120
+2026-10-04 16:40:43,396 transreid.train INFO: mAP: 28.9%
+2026-10-04 16:40:43,396 transreid.train INFO: CMC curve, Rank-1  :49.4%
+2026-10-04 16:40:43,396 transreid.train INFO: CMC curve, Rank-5  :71.9%
+2026-10-04 16:40:43,396 transreid.train INFO: CMC curve, Rank-10 :80.5%
+2026-10-04 16:41:12,490 transreid.train INFO: Epoch[121] Iteration[50/93] Loss: 6.707 (reid 0.128, kd 6.578), Acc: 0.981, Grad: 9.30, Base Lr: 8.48e-05 | dino 6.594, teacher_temp 0.07, koleo -0.1521, teacher_entropy 6.177, teacher_marginal_entropy 7.625, student_entropy 6.599, student_marginal_entropy 7.548, student_prototypes_used 62, teacher_prototypes_used 179, student_feat_std 0.03485, student_teacher_proto_agreement 0.375
+2026-10-04 16:41:32,194 transreid.train INFO: Epoch 121 done. Time per batch: 0.498[s] Speed: 257.0[samples/s] Peak mem: 27.9GB
+2026-10-04 16:42:01,988 transreid.train INFO: Epoch[122] Iteration[50/93] Loss: 6.671 (reid 0.093, kd 6.578), Acc: 0.987, Grad: 7.75, Base Lr: 8.30e-05 | dino 6.593, teacher_temp 0.07, koleo -0.1558, teacher_entropy 6.277, teacher_marginal_entropy 7.625, student_entropy 6.639, student_marginal_entropy 7.529, student_prototypes_used 52, teacher_prototypes_used 164, student_feat_std 0.0348, student_teacher_proto_agreement 0.3672
+2026-10-04 16:42:21,630 transreid.train INFO: Epoch 122 done. Time per batch: 0.500[s] Speed: 255.8[samples/s] Peak mem: 27.9GB
+2026-10-04 16:42:51,247 transreid.train INFO: Epoch[123] Iteration[50/93] Loss: 6.677 (reid 0.099, kd 6.578), Acc: 0.985, Grad: 7.82, Base Lr: 8.12e-05 | dino 6.594, teacher_temp 0.07, koleo -0.1567, teacher_entropy 6.23, teacher_marginal_entropy 7.625, student_entropy 6.662, student_marginal_entropy 7.554, student_prototypes_used 69, teacher_prototypes_used 172, student_feat_std 0.03493, student_teacher_proto_agreement 0.3828
+2026-10-04 16:43:11,382 transreid.train INFO: Epoch 123 done. Time per batch: 0.504[s] Speed: 254.0[samples/s] Peak mem: 27.9GB
+2026-10-04 16:43:40,904 transreid.train INFO: Epoch[124] Iteration[50/93] Loss: 6.645 (reid 0.074, kd 6.571), Acc: 0.986, Grad: 6.33, Base Lr: 7.93e-05 | dino 6.587, teacher_temp 0.07, koleo -0.1592, teacher_entropy 6.25, teacher_marginal_entropy 7.625, student_entropy 6.628, student_marginal_entropy 7.547, student_prototypes_used 61, teacher_prototypes_used 170, student_feat_std 0.03483, student_teacher_proto_agreement 0.4375
+2026-10-04 16:44:00,546 transreid.train INFO: Epoch 124 done. Time per batch: 0.498[s] Speed: 257.3[samples/s] Peak mem: 27.9GB
+2026-10-04 16:44:30,112 transreid.train INFO: Epoch[125] Iteration[50/93] Loss: 6.672 (reid 0.102, kd 6.571), Acc: 0.987, Grad: 7.70, Base Lr: 7.75e-05 | dino 6.587, teacher_temp 0.07, koleo -0.1608, teacher_entropy 6.259, teacher_marginal_entropy 7.625, student_entropy 6.64, student_marginal_entropy 7.542, student_prototypes_used 63, teacher_prototypes_used 174, student_feat_std 0.03486, student_teacher_proto_agreement 0.4297
+2026-10-04 16:44:49,741 transreid.train INFO: Epoch 125 done. Time per batch: 0.498[s] Speed: 257.0[samples/s] Peak mem: 27.9GB
+2026-10-04 16:45:19,265 transreid.train INFO: Epoch[126] Iteration[50/93] Loss: 6.649 (reid 0.082, kd 6.567), Acc: 0.986, Grad: 6.54, Base Lr: 7.57e-05 | dino 6.583, teacher_temp 0.07, koleo -0.1582, teacher_entropy 6.247, teacher_marginal_entropy 7.625, student_entropy 6.642, student_marginal_entropy 7.543, student_prototypes_used 71, teacher_prototypes_used 165, student_feat_std 0.03485, student_teacher_proto_agreement 0.4219
+2026-10-04 16:45:38,871 transreid.train INFO: Epoch 126 done. Time per batch: 0.497[s] Speed: 257.7[samples/s] Peak mem: 27.9GB
+2026-10-04 16:46:08,407 transreid.train INFO: Epoch[127] Iteration[50/93] Loss: 6.692 (reid 0.112, kd 6.580), Acc: 0.984, Grad: 7.94, Base Lr: 7.39e-05 | dino 6.596, teacher_temp 0.07, koleo -0.157, teacher_entropy 6.228, teacher_marginal_entropy 7.625, student_entropy 6.625, student_marginal_entropy 7.539, student_prototypes_used 63, teacher_prototypes_used 182, student_feat_std 0.03488, student_teacher_proto_agreement 0.3906
+2026-10-04 16:46:28,498 transreid.train INFO: Epoch 127 done. Time per batch: 0.502[s] Speed: 254.8[samples/s] Peak mem: 27.9GB
+2026-10-04 16:46:58,191 transreid.train INFO: Epoch[128] Iteration[50/93] Loss: 6.661 (reid 0.090, kd 6.570), Acc: 0.988, Grad: 7.61, Base Lr: 7.21e-05 | dino 6.587, teacher_temp 0.07, koleo -0.162, teacher_entropy 6.251, teacher_marginal_entropy 7.625, student_entropy 6.673, student_marginal_entropy 7.554, student_prototypes_used 61, teacher_prototypes_used 180, student_feat_std 0.03484, student_teacher_proto_agreement 0.3672
+2026-10-04 16:47:18,324 transreid.train INFO: Epoch 128 done. Time per batch: 0.503[s] Speed: 254.4[samples/s] Peak mem: 27.9GB
+2026-10-04 16:47:47,936 transreid.train INFO: Epoch[129] Iteration[50/93] Loss: 6.665 (reid 0.094, kd 6.571), Acc: 0.987, Grad: 8.05, Base Lr: 7.04e-05 | dino 6.586, teacher_temp 0.07, koleo -0.1552, teacher_entropy 6.249, teacher_marginal_entropy 7.625, student_entropy 6.633, student_marginal_entropy 7.537, student_prototypes_used 63, teacher_prototypes_used 180, student_feat_std 0.03482, student_teacher_proto_agreement 0.3594
+2026-10-04 16:48:07,599 transreid.train INFO: Epoch 129 done. Time per batch: 0.498[s] Speed: 257.0[samples/s] Peak mem: 27.9GB
+2026-10-04 16:48:37,184 transreid.train INFO: Epoch[130] Iteration[50/93] Loss: 6.639 (reid 0.077, kd 6.561), Acc: 0.989, Grad: 6.74, Base Lr: 6.86e-05 | dino 6.578, teacher_temp 0.07, koleo -0.1627, teacher_entropy 6.225, teacher_marginal_entropy 7.625, student_entropy 6.601, student_marginal_entropy 7.545, student_prototypes_used 59, teacher_prototypes_used 184, student_feat_std 0.03484, student_teacher_proto_agreement 0.3359
+2026-10-04 16:48:56,773 transreid.train INFO: Epoch 130 done. Time per batch: 0.498[s] Speed: 257.3[samples/s] Peak mem: 27.9GB
+2026-10-04 16:49:33,121 transreid.train INFO: Validation Results - Epoch: 130
+2026-10-04 16:49:33,121 transreid.train INFO: mAP: 29.8%
+2026-10-04 16:49:33,122 transreid.train INFO: CMC curve, Rank-1  :50.0%
+2026-10-04 16:49:33,122 transreid.train INFO: CMC curve, Rank-5  :73.3%
+2026-10-04 16:49:33,122 transreid.train INFO: CMC curve, Rank-10 :81.0%
+2026-10-04 16:50:02,246 transreid.train INFO: Epoch[131] Iteration[50/93] Loss: 6.643 (reid 0.079, kd 6.564), Acc: 0.988, Grad: 7.43, Base Lr: 6.69e-05 | dino 6.58, teacher_temp 0.07, koleo -0.1632, teacher_entropy 6.277, teacher_marginal_entropy 7.625, student_entropy 6.675, student_marginal_entropy 7.554, student_prototypes_used 63, teacher_prototypes_used 170, student_feat_std 0.03485, student_teacher_proto_agreement 0.4688
+2026-10-04 16:50:21,830 transreid.train INFO: Epoch 131 done. Time per batch: 0.497[s] Speed: 257.4[samples/s] Peak mem: 27.9GB
+2026-10-04 16:50:51,175 transreid.train INFO: Epoch[132] Iteration[50/93] Loss: 6.634 (reid 0.070, kd 6.564), Acc: 0.989, Grad: 6.25, Base Lr: 6.52e-05 | dino 6.581, teacher_temp 0.07, koleo -0.1631, teacher_entropy 6.219, teacher_marginal_entropy 7.625, student_entropy 6.634, student_marginal_entropy 7.557, student_prototypes_used 69, teacher_prototypes_used 163, student_feat_std 0.03501, student_teacher_proto_agreement 0.4688
+2026-10-04 16:51:10,794 transreid.train INFO: Epoch 132 done. Time per batch: 0.496[s] Speed: 258.2[samples/s] Peak mem: 27.9GB
+2026-10-04 16:51:40,600 transreid.train INFO: Epoch[133] Iteration[50/93] Loss: 6.622 (reid 0.062, kd 6.560), Acc: 0.990, Grad: 5.76, Base Lr: 6.34e-05 | dino 6.577, teacher_temp 0.07, koleo -0.1665, teacher_entropy 6.203, teacher_marginal_entropy 7.625, student_entropy 6.629, student_marginal_entropy 7.538, student_prototypes_used 63, teacher_prototypes_used 188, student_feat_std 0.03492, student_teacher_proto_agreement 0.375
+2026-10-04 16:52:00,792 transreid.train INFO: Epoch 133 done. Time per batch: 0.504[s] Speed: 254.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:52:30,420 transreid.train INFO: Epoch[134] Iteration[50/93] Loss: 6.643 (reid 0.076, kd 6.567), Acc: 0.988, Grad: 7.07, Base Lr: 6.17e-05 | dino 6.584, teacher_temp 0.07, koleo -0.162, teacher_entropy 6.216, teacher_marginal_entropy 7.625, student_entropy 6.605, student_marginal_entropy 7.534, student_prototypes_used 67, teacher_prototypes_used 176, student_feat_std 0.03488, student_teacher_proto_agreement 0.3906
+2026-10-04 16:52:50,486 transreid.train INFO: Epoch 134 done. Time per batch: 0.504[s] Speed: 254.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:53:20,041 transreid.train INFO: Epoch[135] Iteration[50/93] Loss: 6.612 (reid 0.057, kd 6.555), Acc: 0.992, Grad: 6.20, Base Lr: 6.01e-05 | dino 6.571, teacher_temp 0.07, koleo -0.1675, teacher_entropy 6.224, teacher_marginal_entropy 7.625, student_entropy 6.641, student_marginal_entropy 7.548, student_prototypes_used 64, teacher_prototypes_used 175, student_feat_std 0.03489, student_teacher_proto_agreement 0.4375
+2026-10-04 16:53:40,201 transreid.train INFO: Epoch 135 done. Time per batch: 0.504[s] Speed: 254.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:54:10,602 transreid.train INFO: Epoch[136] Iteration[50/93] Loss: 6.620 (reid 0.059, kd 6.561), Acc: 0.991, Grad: 6.22, Base Lr: 5.84e-05 | dino 6.578, teacher_temp 0.07, koleo -0.1663, teacher_entropy 6.261, teacher_marginal_entropy 7.625, student_entropy 6.631, student_marginal_entropy 7.531, student_prototypes_used 69, teacher_prototypes_used 166, student_feat_std 0.03497, student_teacher_proto_agreement 0.4531
+2026-10-04 16:54:30,297 transreid.train INFO: Epoch 136 done. Time per batch: 0.499[s] Speed: 256.6[samples/s] Peak mem: 27.9GB
+2026-10-04 16:54:59,822 transreid.train INFO: Epoch[137] Iteration[50/93] Loss: 6.623 (reid 0.067, kd 6.556), Acc: 0.990, Grad: 6.42, Base Lr: 5.68e-05 | dino 6.573, teacher_temp 0.07, koleo -0.1684, teacher_entropy 6.299, teacher_marginal_entropy 7.624, student_entropy 6.677, student_marginal_entropy 7.528, student_prototypes_used 60, teacher_prototypes_used 168, student_feat_std 0.03489, student_teacher_proto_agreement 0.4297
+2026-10-04 16:55:19,916 transreid.train INFO: Epoch 137 done. Time per batch: 0.503[s] Speed: 254.5[samples/s] Peak mem: 27.9GB
+2026-10-04 16:55:49,379 transreid.train INFO: Epoch[138] Iteration[50/93] Loss: 6.604 (reid 0.045, kd 6.559), Acc: 0.993, Grad: 5.53, Base Lr: 5.51e-05 | dino 6.576, teacher_temp 0.07, koleo -0.1703, teacher_entropy 6.267, teacher_marginal_entropy 7.625, student_entropy 6.635, student_marginal_entropy 7.53, student_prototypes_used 64, teacher_prototypes_used 170, student_feat_std 0.03482, student_teacher_proto_agreement 0.4375
+2026-10-04 16:56:09,054 transreid.train INFO: Epoch 138 done. Time per batch: 0.497[s] Speed: 257.3[samples/s] Peak mem: 27.9GB
+2026-10-04 16:56:38,515 transreid.train INFO: Epoch[139] Iteration[50/93] Loss: 6.616 (reid 0.059, kd 6.557), Acc: 0.991, Grad: 6.07, Base Lr: 5.35e-05 | dino 6.574, teacher_temp 0.07, koleo -0.1676, teacher_entropy 6.185, teacher_marginal_entropy 7.625, student_entropy 6.622, student_marginal_entropy 7.549, student_prototypes_used 61, teacher_prototypes_used 180, student_feat_std 0.03504, student_teacher_proto_agreement 0.3672
+2026-10-04 16:56:58,163 transreid.train INFO: Epoch 139 done. Time per batch: 0.497[s] Speed: 257.5[samples/s] Peak mem: 27.9GB
+2026-10-04 16:57:27,752 transreid.train INFO: Epoch[140] Iteration[50/93] Loss: 6.635 (reid 0.064, kd 6.570), Acc: 0.990, Grad: 6.46, Base Lr: 5.19e-05 | dino 6.587, teacher_temp 0.07, koleo -0.1678, teacher_entropy 6.216, teacher_marginal_entropy 7.625, student_entropy 6.641, student_marginal_entropy 7.557, student_prototypes_used 71, teacher_prototypes_used 181, student_feat_std 0.0351, student_teacher_proto_agreement 0.5
+2026-10-04 16:57:47,852 transreid.train INFO: Epoch 140 done. Time per batch: 0.504[s] Speed: 254.1[samples/s] Peak mem: 27.9GB
+2026-10-04 16:58:24,492 transreid.train INFO: Validation Results - Epoch: 140
+2026-10-04 16:58:24,493 transreid.train INFO: mAP: 30.2%
+2026-10-04 16:58:24,493 transreid.train INFO: CMC curve, Rank-1  :50.5%
+2026-10-04 16:58:24,493 transreid.train INFO: CMC curve, Rank-5  :73.7%
+2026-10-04 16:58:24,494 transreid.train INFO: CMC curve, Rank-10 :82.2%
+2026-10-04 16:58:53,643 transreid.train INFO: Epoch[141] Iteration[50/93] Loss: 6.588 (reid 0.043, kd 6.545), Acc: 0.992, Grad: 4.93, Base Lr: 5.03e-05 | dino 6.563, teacher_temp 0.07, koleo -0.1737, teacher_entropy 6.231, teacher_marginal_entropy 7.625, student_entropy 6.608, student_marginal_entropy 7.542, student_prototypes_used 73, teacher_prototypes_used 167, student_feat_std 0.03505, student_teacher_proto_agreement 0.4453
+2026-10-04 16:59:13,846 transreid.train INFO: Epoch 141 done. Time per batch: 0.505[s] Speed: 253.6[samples/s] Peak mem: 27.9GB
+2026-10-04 16:59:43,219 transreid.train INFO: Epoch[142] Iteration[50/93] Loss: 6.588 (reid 0.038, kd 6.550), Acc: 0.995, Grad: 4.21, Base Lr: 4.88e-05 | dino 6.568, teacher_temp 0.07, koleo -0.1725, teacher_entropy 6.264, teacher_marginal_entropy 7.625, student_entropy 6.61, student_marginal_entropy 7.521, student_prototypes_used 65, teacher_prototypes_used 163, student_feat_std 0.03477, student_teacher_proto_agreement 0.4922
+2026-10-04 17:00:02,865 transreid.train INFO: Epoch 142 done. Time per batch: 0.498[s] Speed: 257.2[samples/s] Peak mem: 27.9GB
+2026-10-04 17:00:32,434 transreid.train INFO: Epoch[143] Iteration[50/93] Loss: 6.612 (reid 0.063, kd 6.549), Acc: 0.993, Grad: 5.74, Base Lr: 4.73e-05 | dino 6.566, teacher_temp 0.07, koleo -0.1721, teacher_entropy 6.202, teacher_marginal_entropy 7.625, student_entropy 6.593, student_marginal_entropy 7.545, student_prototypes_used 63, teacher_prototypes_used 177, student_feat_std 0.03496, student_teacher_proto_agreement 0.3984
+2026-10-04 17:00:52,010 transreid.train INFO: Epoch 143 done. Time per batch: 0.498[s] Speed: 257.1[samples/s] Peak mem: 27.9GB
+2026-10-04 17:01:21,491 transreid.train INFO: Epoch[144] Iteration[50/93] Loss: 6.611 (reid 0.063, kd 6.548), Acc: 0.990, Grad: 6.21, Base Lr: 4.57e-05 | dino 6.565, teacher_temp 0.07, koleo -0.1713, teacher_entropy 6.197, teacher_marginal_entropy 7.625, student_entropy 6.606, student_marginal_entropy 7.54, student_prototypes_used 63, teacher_prototypes_used 182, student_feat_std 0.035, student_teacher_proto_agreement 0.4219
+2026-10-04 17:01:41,099 transreid.train INFO: Epoch 144 done. Time per batch: 0.497[s] Speed: 257.6[samples/s] Peak mem: 27.9GB
+2026-10-04 17:02:10,686 transreid.train INFO: Epoch[145] Iteration[50/93] Loss: 6.598 (reid 0.046, kd 6.552), Acc: 0.992, Grad: 5.36, Base Lr: 4.42e-05 | dino 6.57, teacher_temp 0.07, koleo -0.178, teacher_entropy 6.202, teacher_marginal_entropy 7.625, student_entropy 6.602, student_marginal_entropy 7.546, student_prototypes_used 56, teacher_prototypes_used 178, student_feat_std 0.03503, student_teacher_proto_agreement 0.2891
+2026-10-04 17:02:30,788 transreid.train INFO: Epoch 145 done. Time per batch: 0.504[s] Speed: 254.2[samples/s] Peak mem: 27.9GB
+2026-10-04 17:03:00,145 transreid.train INFO: Epoch[146] Iteration[50/93] Loss: 6.594 (reid 0.037, kd 6.557), Acc: 0.993, Grad: 5.48, Base Lr: 4.28e-05 | dino 6.575, teacher_temp 0.07, koleo -0.1765, teacher_entropy 6.268, teacher_marginal_entropy 7.625, student_entropy 6.647, student_marginal_entropy 7.545, student_prototypes_used 66, teacher_prototypes_used 172, student_feat_std 0.03499, student_teacher_proto_agreement 0.3672
+2026-10-04 17:03:20,283 transreid.train INFO: Epoch 146 done. Time per batch: 0.502[s] Speed: 255.2[samples/s] Peak mem: 27.9GB
+2026-10-04 17:03:49,776 transreid.train INFO: Epoch[147] Iteration[50/93] Loss: 6.600 (reid 0.043, kd 6.557), Acc: 0.993, Grad: 4.89, Base Lr: 4.13e-05 | dino 6.575, teacher_temp 0.07, koleo -0.1771, teacher_entropy 6.218, teacher_marginal_entropy 7.625, student_entropy 6.596, student_marginal_entropy 7.533, student_prototypes_used 65, teacher_prototypes_used 176, student_feat_std 0.03497, student_teacher_proto_agreement 0.4844
+2026-10-04 17:04:09,397 transreid.train INFO: Epoch 147 done. Time per batch: 0.497[s] Speed: 257.3[samples/s] Peak mem: 27.9GB
+2026-10-04 17:04:38,843 transreid.train INFO: Epoch[148] Iteration[50/93] Loss: 6.593 (reid 0.040, kd 6.553), Acc: 0.994, Grad: 4.89, Base Lr: 3.99e-05 | dino 6.571, teacher_temp 0.07, koleo -0.1773, teacher_entropy 6.22, teacher_marginal_entropy 7.625, student_entropy 6.626, student_marginal_entropy 7.546, student_prototypes_used 68, teacher_prototypes_used 179, student_feat_std 0.03501, student_teacher_proto_agreement 0.4062
+2026-10-04 17:04:58,561 transreid.train INFO: Epoch 148 done. Time per batch: 0.498[s] Speed: 257.0[samples/s] Peak mem: 27.9GB
+2026-10-04 17:05:28,327 transreid.train INFO: Epoch[149] Iteration[50/93] Loss: 6.589 (reid 0.041, kd 6.548), Acc: 0.993, Grad: 5.01, Base Lr: 3.84e-05 | dino 6.566, teacher_temp 0.07, koleo -0.1802, teacher_entropy 6.244, teacher_marginal_entropy 7.625, student_entropy 6.64, student_marginal_entropy 7.551, student_prototypes_used 65, teacher_prototypes_used 177, student_feat_std 0.03487, student_teacher_proto_agreement 0.3906
+2026-10-04 17:05:48,416 transreid.train INFO: Epoch 149 done. Time per batch: 0.503[s] Speed: 254.3[samples/s] Peak mem: 27.9GB
+2026-10-04 17:06:18,230 transreid.train INFO: Epoch[150] Iteration[50/93] Loss: 6.585 (reid 0.038, kd 6.548), Acc: 0.993, Grad: 4.72, Base Lr: 3.70e-05 | dino 6.565, teacher_temp 0.07, koleo -0.177, teacher_entropy 6.251, teacher_marginal_entropy 7.625, student_entropy 6.643, student_marginal_entropy 7.552, student_prototypes_used 62, teacher_prototypes_used 171, student_feat_std 0.03499, student_teacher_proto_agreement 0.3516
+2026-10-04 17:06:37,790 transreid.train INFO: Epoch 150 done. Time per batch: 0.500[s] Speed: 255.9[samples/s] Peak mem: 27.9GB
+2026-10-04 17:07:14,549 transreid.train INFO: Validation Results - Epoch: 150
+2026-10-04 17:07:14,550 transreid.train INFO: mAP: 30.1%
+2026-10-04 17:07:14,550 transreid.train INFO: CMC curve, Rank-1  :49.6%
+2026-10-04 17:07:14,551 transreid.train INFO: CMC curve, Rank-5  :71.9%
+2026-10-04 17:07:14,551 transreid.train INFO: CMC curve, Rank-10 :80.6%
+2026-10-04 17:07:43,532 transreid.train INFO: Epoch[151] Iteration[50/93] Loss: 6.584 (reid 0.034, kd 6.549), Acc: 0.995, Grad: 4.41, Base Lr: 3.57e-05 | dino 6.567, teacher_temp 0.07, koleo -0.1772, teacher_entropy 6.154, teacher_marginal_entropy 7.625, student_entropy 6.619, student_marginal_entropy 7.561, student_prototypes_used 68, teacher_prototypes_used 177, student_feat_std 0.03512, student_teacher_proto_agreement 0.3438
+2026-10-04 17:08:03,686 transreid.train INFO: Epoch 151 done. Time per batch: 0.502[s] Speed: 254.9[samples/s] Peak mem: 27.9GB
+2026-10-04 17:08:33,248 transreid.train INFO: Epoch[152] Iteration[50/93] Loss: 6.594 (reid 0.043, kd 6.550), Acc: 0.994, Grad: 5.25, Base Lr: 3.43e-05 | dino 6.568, teacher_temp 0.07, koleo -0.1769, teacher_entropy 6.221, teacher_marginal_entropy 7.625, student_entropy 6.588, student_marginal_entropy 7.539, student_prototypes_used 65, teacher_prototypes_used 175, student_feat_std 0.03494, student_teacher_proto_agreement 0.4062
+2026-10-04 17:08:53,372 transreid.train INFO: Epoch 152 done. Time per batch: 0.503[s] Speed: 254.3[samples/s] Peak mem: 27.9GB
+2026-10-04 17:09:22,795 transreid.train INFO: Epoch[153] Iteration[50/93] Loss: 6.593 (reid 0.045, kd 6.547), Acc: 0.992, Grad: 5.27, Base Lr: 3.30e-05 | dino 6.565, teacher_temp 0.07, koleo -0.178, teacher_entropy 6.223, teacher_marginal_entropy 7.625, student_entropy 6.604, student_marginal_entropy 7.538, student_prototypes_used 65, teacher_prototypes_used 175, student_feat_std 0.03492, student_teacher_proto_agreement 0.4297
+2026-10-04 17:09:42,416 transreid.train INFO: Epoch 153 done. Time per batch: 0.499[s] Speed: 256.6[samples/s] Peak mem: 27.9GB
+2026-10-04 17:10:12,154 transreid.train INFO: Epoch[154] Iteration[50/93] Loss: 6.587 (reid 0.040, kd 6.547), Acc: 0.994, Grad: 4.91, Base Lr: 3.17e-05 | dino 6.565, teacher_temp 0.07, koleo -0.1792, teacher_entropy 6.22, teacher_marginal_entropy 7.625, student_entropy 6.635, student_marginal_entropy 7.549, student_prototypes_used 64, teacher_prototypes_used 160, student_feat_std 0.03497, student_teacher_proto_agreement 0.4844
+2026-10-04 17:10:31,757 transreid.train INFO: Epoch 154 done. Time per batch: 0.498[s] Speed: 256.8[samples/s] Peak mem: 27.9GB
+2026-10-04 17:11:00,994 transreid.train INFO: Epoch[155] Iteration[50/93] Loss: 6.579 (reid 0.034, kd 6.546), Acc: 0.994, Grad: 4.29, Base Lr: 3.04e-05 | dino 6.563, teacher_temp 0.07, koleo -0.1786, teacher_entropy 6.275, teacher_marginal_entropy 7.625, student_entropy 6.647, student_marginal_entropy 7.542, student_prototypes_used 67, teacher_prototypes_used 170, student_feat_std 0.03498, student_teacher_proto_agreement 0.4375
+2026-10-04 17:11:21,125 transreid.train INFO: Epoch 155 done. Time per batch: 0.503[s] Speed: 254.4[samples/s] Peak mem: 27.9GB
+2026-10-04 17:11:50,709 transreid.train INFO: Epoch[156] Iteration[50/93] Loss: 6.569 (reid 0.034, kd 6.535), Acc: 0.993, Grad: 4.22, Base Lr: 2.91e-05 | dino 6.553, teacher_temp 0.07, koleo -0.1818, teacher_entropy 6.263, teacher_marginal_entropy 7.625, student_entropy 6.636, student_marginal_entropy 7.533, student_prototypes_used 60, teacher_prototypes_used 168, student_feat_std 0.03503, student_teacher_proto_agreement 0.4141
+2026-10-04 17:12:10,417 transreid.train INFO: Epoch 156 done. Time per batch: 0.499[s] Speed: 256.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:12:40,016 transreid.train INFO: Epoch[157] Iteration[50/93] Loss: 6.567 (reid 0.032, kd 6.535), Acc: 0.994, Grad: 4.24, Base Lr: 2.79e-05 | dino 6.553, teacher_temp 0.07, koleo -0.1815, teacher_entropy 6.211, teacher_marginal_entropy 7.625, student_entropy 6.603, student_marginal_entropy 7.538, student_prototypes_used 64, teacher_prototypes_used 181, student_feat_std 0.03502, student_teacher_proto_agreement 0.4297
+2026-10-04 17:12:59,660 transreid.train INFO: Epoch 157 done. Time per batch: 0.498[s] Speed: 256.8[samples/s] Peak mem: 27.9GB
+2026-10-04 17:13:29,157 transreid.train INFO: Epoch[158] Iteration[50/93] Loss: 6.586 (reid 0.037, kd 6.549), Acc: 0.995, Grad: 4.22, Base Lr: 2.67e-05 | dino 6.567, teacher_temp 0.07, koleo -0.1794, teacher_entropy 6.209, teacher_marginal_entropy 7.625, student_entropy 6.624, student_marginal_entropy 7.554, student_prototypes_used 62, teacher_prototypes_used 174, student_feat_std 0.03515, student_teacher_proto_agreement 0.4375
+2026-10-04 17:13:48,764 transreid.train INFO: Epoch 158 done. Time per batch: 0.498[s] Speed: 257.2[samples/s] Peak mem: 27.9GB
+2026-10-04 17:14:18,243 transreid.train INFO: Epoch[159] Iteration[50/93] Loss: 6.570 (reid 0.027, kd 6.543), Acc: 0.994, Grad: 4.12, Base Lr: 2.55e-05 | dino 6.561, teacher_temp 0.07, koleo -0.1844, teacher_entropy 6.259, teacher_marginal_entropy 7.625, student_entropy 6.668, student_marginal_entropy 7.557, student_prototypes_used 67, teacher_prototypes_used 169, student_feat_std 0.03512, student_teacher_proto_agreement 0.4531
+2026-10-04 17:14:37,831 transreid.train INFO: Epoch 159 done. Time per batch: 0.497[s] Speed: 257.8[samples/s] Peak mem: 27.9GB
+2026-10-04 17:15:07,415 transreid.train INFO: Epoch[160] Iteration[50/93] Loss: 6.577 (reid 0.037, kd 6.540), Acc: 0.995, Grad: 4.41, Base Lr: 2.43e-05 | dino 6.558, teacher_temp 0.07, koleo -0.1824, teacher_entropy 6.247, teacher_marginal_entropy 7.625, student_entropy 6.65, student_marginal_entropy 7.557, student_prototypes_used 62, teacher_prototypes_used 179, student_feat_std 0.03517, student_teacher_proto_agreement 0.3984
+2026-10-04 17:15:27,498 transreid.train INFO: Epoch 160 done. Time per batch: 0.503[s] Speed: 254.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:16:03,766 transreid.train INFO: Validation Results - Epoch: 160
+2026-10-04 17:16:03,767 transreid.train INFO: mAP: 30.5%
+2026-10-04 17:16:03,767 transreid.train INFO: CMC curve, Rank-1  :49.5%
+2026-10-04 17:16:03,767 transreid.train INFO: CMC curve, Rank-5  :73.0%
+2026-10-04 17:16:03,768 transreid.train INFO: CMC curve, Rank-10 :81.7%
+2026-10-04 17:16:32,729 transreid.train INFO: Epoch[161] Iteration[50/93] Loss: 6.563 (reid 0.029, kd 6.535), Acc: 0.995, Grad: 3.53, Base Lr: 2.32e-05 | dino 6.553, teacher_temp 0.07, koleo -0.1822, teacher_entropy 6.228, teacher_marginal_entropy 7.625, student_entropy 6.579, student_marginal_entropy 7.508, student_prototypes_used 67, teacher_prototypes_used 179, student_feat_std 0.03497, student_teacher_proto_agreement 0.4219
+2026-10-04 17:16:52,397 transreid.train INFO: Epoch 161 done. Time per batch: 0.498[s] Speed: 256.8[samples/s] Peak mem: 27.9GB
+2026-10-04 17:17:21,900 transreid.train INFO: Epoch[162] Iteration[50/93] Loss: 6.566 (reid 0.029, kd 6.537), Acc: 0.995, Grad: 3.95, Base Lr: 2.21e-05 | dino 6.555, teacher_temp 0.07, koleo -0.1846, teacher_entropy 6.249, teacher_marginal_entropy 7.625, student_entropy 6.618, student_marginal_entropy 7.542, student_prototypes_used 68, teacher_prototypes_used 160, student_feat_std 0.03504, student_teacher_proto_agreement 0.4688
+2026-10-04 17:17:41,490 transreid.train INFO: Epoch 162 done. Time per batch: 0.497[s] Speed: 257.6[samples/s] Peak mem: 27.9GB
+2026-10-04 17:18:10,811 transreid.train INFO: Epoch[163] Iteration[50/93] Loss: 6.572 (reid 0.035, kd 6.536), Acc: 0.995, Grad: 3.93, Base Lr: 2.10e-05 | dino 6.555, teacher_temp 0.07, koleo -0.1864, teacher_entropy 6.276, teacher_marginal_entropy 7.625, student_entropy 6.623, student_marginal_entropy 7.53, student_prototypes_used 63, teacher_prototypes_used 167, student_feat_std 0.03492, student_teacher_proto_agreement 0.4531
+2026-10-04 17:18:30,893 transreid.train INFO: Epoch 163 done. Time per batch: 0.502[s] Speed: 254.8[samples/s] Peak mem: 27.9GB
+2026-10-04 17:19:00,352 transreid.train INFO: Epoch[164] Iteration[50/93] Loss: 6.564 (reid 0.022, kd 6.542), Acc: 0.996, Grad: 3.71, Base Lr: 1.99e-05 | dino 6.561, teacher_temp 0.07, koleo -0.1835, teacher_entropy 6.228, teacher_marginal_entropy 7.625, student_entropy 6.615, student_marginal_entropy 7.539, student_prototypes_used 61, teacher_prototypes_used 169, student_feat_std 0.03511, student_teacher_proto_agreement 0.4844
+2026-10-04 17:19:19,919 transreid.train INFO: Epoch 164 done. Time per batch: 0.496[s] Speed: 257.9[samples/s] Peak mem: 27.9GB
+2026-10-04 17:19:49,404 transreid.train INFO: Epoch[165] Iteration[50/93] Loss: 6.566 (reid 0.033, kd 6.533), Acc: 0.996, Grad: 4.16, Base Lr: 1.89e-05 | dino 6.551, teacher_temp 0.07, koleo -0.1825, teacher_entropy 6.184, teacher_marginal_entropy 7.625, student_entropy 6.62, student_marginal_entropy 7.547, student_prototypes_used 72, teacher_prototypes_used 183, student_feat_std 0.03516, student_teacher_proto_agreement 0.4297
+2026-10-04 17:20:08,974 transreid.train INFO: Epoch 165 done. Time per batch: 0.496[s] Speed: 257.9[samples/s] Peak mem: 27.9GB
+2026-10-04 17:20:38,565 transreid.train INFO: Epoch[166] Iteration[50/93] Loss: 6.566 (reid 0.031, kd 6.534), Acc: 0.994, Grad: 3.80, Base Lr: 1.79e-05 | dino 6.553, teacher_temp 0.07, koleo -0.1835, teacher_entropy 6.295, teacher_marginal_entropy 7.625, student_entropy 6.631, student_marginal_entropy 7.531, student_prototypes_used 64, teacher_prototypes_used 173, student_feat_std 0.035, student_teacher_proto_agreement 0.4375
+2026-10-04 17:20:58,674 transreid.train INFO: Epoch 166 done. Time per batch: 0.503[s] Speed: 254.3[samples/s] Peak mem: 27.9GB
+2026-10-04 17:21:28,130 transreid.train INFO: Epoch[167] Iteration[50/93] Loss: 6.551 (reid 0.020, kd 6.531), Acc: 0.997, Grad: 3.13, Base Lr: 1.69e-05 | dino 6.55, teacher_temp 0.07, koleo -0.1871, teacher_entropy 6.233, teacher_marginal_entropy 7.625, student_entropy 6.614, student_marginal_entropy 7.533, student_prototypes_used 65, teacher_prototypes_used 190, student_feat_std 0.03501, student_teacher_proto_agreement 0.3672
+2026-10-04 17:21:47,766 transreid.train INFO: Epoch 167 done. Time per batch: 0.497[s] Speed: 257.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:22:39,012 transreid.train INFO: Epoch[168] Iteration[50/93] Loss: 6.551 (reid 0.020, kd 6.531), Acc: 0.997, Grad: 3.03, Base Lr: 1.59e-05 | dino 6.549, teacher_temp 0.07, koleo -0.1848, teacher_entropy 6.28, teacher_marginal_entropy 7.625, student_entropy 6.614, student_marginal_entropy 7.519, student_prototypes_used 65, teacher_prototypes_used 170, student_feat_std 0.03507, student_teacher_proto_agreement 0.4531
+2026-10-04 17:22:59,048 transreid.train INFO: Epoch 168 done. Time per batch: 0.735[s] Speed: 174.1[samples/s] Peak mem: 27.9GB
+2026-10-04 17:23:28,975 transreid.train INFO: Epoch[169] Iteration[50/93] Loss: 6.563 (reid 0.028, kd 6.536), Acc: 0.995, Grad: 3.88, Base Lr: 1.50e-05 | dino 6.555, teacher_temp 0.07, koleo -0.1876, teacher_entropy 6.286, teacher_marginal_entropy 7.625, student_entropy 6.644, student_marginal_entropy 7.512, student_prototypes_used 67, teacher_prototypes_used 172, student_feat_std 0.03502, student_teacher_proto_agreement 0.4297
+2026-10-04 17:23:49,097 transreid.train INFO: Epoch 169 done. Time per batch: 0.507[s] Speed: 252.3[samples/s] Peak mem: 27.9GB
+2026-10-04 17:24:18,992 transreid.train INFO: Epoch[170] Iteration[50/93] Loss: 6.567 (reid 0.036, kd 6.532), Acc: 0.993, Grad: 4.21, Base Lr: 1.41e-05 | dino 6.55, teacher_temp 0.07, koleo -0.1843, teacher_entropy 6.252, teacher_marginal_entropy 7.625, student_entropy 6.64, student_marginal_entropy 7.541, student_prototypes_used 68, teacher_prototypes_used 171, student_feat_std 0.03507, student_teacher_proto_agreement 0.4766
+2026-10-04 17:24:38,630 transreid.train INFO: Epoch 170 done. Time per batch: 0.501[s] Speed: 255.3[samples/s] Peak mem: 27.9GB
+2026-10-04 17:25:15,280 transreid.train INFO: Validation Results - Epoch: 170
+2026-10-04 17:25:15,280 transreid.train INFO: mAP: 31.0%
+2026-10-04 17:25:15,280 transreid.train INFO: CMC curve, Rank-1  :51.1%
+2026-10-04 17:25:15,281 transreid.train INFO: CMC curve, Rank-5  :74.1%
+2026-10-04 17:25:15,281 transreid.train INFO: CMC curve, Rank-10 :82.2%
+2026-10-04 17:25:15,767 transreid.train INFO: New best eval mAP: 31.0% (epoch 170) -> saved transformer_best.pth
+2026-10-04 17:25:45,149 transreid.train INFO: Epoch[171] Iteration[50/93] Loss: 6.545 (reid 0.021, kd 6.524), Acc: 0.997, Grad: 2.75, Base Lr: 1.32e-05 | dino 6.543, teacher_temp 0.07, koleo -0.1853, teacher_entropy 6.285, teacher_marginal_entropy 7.625, student_entropy 6.649, student_marginal_entropy 7.529, student_prototypes_used 62, teacher_prototypes_used 163, student_feat_std 0.03506, student_teacher_proto_agreement 0.4531
+2026-10-04 17:26:04,825 transreid.train INFO: Epoch 171 done. Time per batch: 0.501[s] Speed: 255.3[samples/s] Peak mem: 27.9GB
+2026-10-04 17:26:34,970 transreid.train INFO: Epoch[172] Iteration[50/93] Loss: 6.558 (reid 0.023, kd 6.535), Acc: 0.996, Grad: 3.09, Base Lr: 1.24e-05 | dino 6.554, teacher_temp 0.07, koleo -0.1878, teacher_entropy 6.287, teacher_marginal_entropy 7.625, student_entropy 6.664, student_marginal_entropy 7.551, student_prototypes_used 59, teacher_prototypes_used 171, student_feat_std 0.03523, student_teacher_proto_agreement 0.4141
+2026-10-04 17:26:54,529 transreid.train INFO: Epoch 172 done. Time per batch: 0.501[s] Speed: 255.4[samples/s] Peak mem: 27.9GB
+2026-10-04 17:27:24,460 transreid.train INFO: Epoch[173] Iteration[50/93] Loss: 6.557 (reid 0.025, kd 6.532), Acc: 0.995, Grad: 3.57, Base Lr: 1.16e-05 | dino 6.551, teacher_temp 0.07, koleo -0.1877, teacher_entropy 6.317, teacher_marginal_entropy 7.625, student_entropy 6.666, student_marginal_entropy 7.543, student_prototypes_used 54, teacher_prototypes_used 170, student_feat_std 0.035, student_teacher_proto_agreement 0.3438
+2026-10-04 17:27:44,059 transreid.train INFO: Epoch 173 done. Time per batch: 0.502[s] Speed: 255.1[samples/s] Peak mem: 27.9GB
+2026-10-04 17:28:13,672 transreid.train INFO: Epoch[174] Iteration[50/93] Loss: 6.558 (reid 0.033, kd 6.524), Acc: 0.995, Grad: 4.00, Base Lr: 1.08e-05 | dino 6.543, teacher_temp 0.07, koleo -0.1875, teacher_entropy 6.239, teacher_marginal_entropy 7.625, student_entropy 6.648, student_marginal_entropy 7.552, student_prototypes_used 66, teacher_prototypes_used 176, student_feat_std 0.03505, student_teacher_proto_agreement 0.3906
+2026-10-04 17:28:33,743 transreid.train INFO: Epoch 174 done. Time per batch: 0.507[s] Speed: 252.7[samples/s] Peak mem: 27.9GB
+2026-10-04 17:29:03,686 transreid.train INFO: Epoch[175] Iteration[50/93] Loss: 6.558 (reid 0.022, kd 6.536), Acc: 0.996, Grad: 3.18, Base Lr: 1.00e-05 | dino 6.555, teacher_temp 0.07, koleo -0.1882, teacher_entropy 6.223, teacher_marginal_entropy 7.625, student_entropy 6.634, student_marginal_entropy 7.557, student_prototypes_used 69, teacher_prototypes_used 184, student_feat_std 0.03514, student_teacher_proto_agreement 0.375
+2026-10-04 17:29:23,724 transreid.train INFO: Epoch 175 done. Time per batch: 0.506[s] Speed: 252.7[samples/s] Peak mem: 27.9GB
+2026-10-04 17:29:53,698 transreid.train INFO: Epoch[176] Iteration[50/93] Loss: 6.552 (reid 0.024, kd 6.529), Acc: 0.996, Grad: 3.33, Base Lr: 9.26e-06 | dino 6.548, teacher_temp 0.07, koleo -0.19, teacher_entropy 6.283, teacher_marginal_entropy 7.625, student_entropy 6.669, student_marginal_entropy 7.543, student_prototypes_used 64, teacher_prototypes_used 165, student_feat_std 0.03513, student_teacher_proto_agreement 0.4922
+2026-10-04 17:30:13,297 transreid.train INFO: Epoch 176 done. Time per batch: 0.502[s] Speed: 255.0[samples/s] Peak mem: 27.9GB
+2026-10-04 17:30:43,142 transreid.train INFO: Epoch[177] Iteration[50/93] Loss: 6.557 (reid 0.021, kd 6.536), Acc: 0.998, Grad: 3.07, Base Lr: 8.55e-06 | dino 6.554, teacher_temp 0.07, koleo -0.1855, teacher_entropy 6.242, teacher_marginal_entropy 7.625, student_entropy 6.629, student_marginal_entropy 7.547, student_prototypes_used 60, teacher_prototypes_used 176, student_feat_std 0.03509, student_teacher_proto_agreement 0.4297
+2026-10-04 17:31:03,157 transreid.train INFO: Epoch 177 done. Time per batch: 0.505[s] Speed: 253.6[samples/s] Peak mem: 27.9GB
+2026-10-04 17:31:32,481 transreid.train INFO: Epoch[178] Iteration[50/93] Loss: 6.551 (reid 0.022, kd 6.529), Acc: 0.996, Grad: 3.22, Base Lr: 7.88e-06 | dino 6.548, teacher_temp 0.07, koleo -0.1901, teacher_entropy 6.233, teacher_marginal_entropy 7.625, student_entropy 6.612, student_marginal_entropy 7.534, student_prototypes_used 63, teacher_prototypes_used 171, student_feat_std 0.03515, student_teacher_proto_agreement 0.3672
+2026-10-04 17:31:52,002 transreid.train INFO: Epoch 178 done. Time per batch: 0.500[s] Speed: 256.0[samples/s] Peak mem: 27.9GB
+2026-10-04 17:32:22,197 transreid.train INFO: Epoch[179] Iteration[50/93] Loss: 6.544 (reid 0.023, kd 6.521), Acc: 0.997, Grad: 3.40, Base Lr: 7.23e-06 | dino 6.54, teacher_temp 0.07, koleo -0.1903, teacher_entropy 6.23, teacher_marginal_entropy 7.625, student_entropy 6.604, student_marginal_entropy 7.541, student_prototypes_used 62, teacher_prototypes_used 175, student_feat_std 0.03499, student_teacher_proto_agreement 0.4062
+2026-10-04 17:32:41,786 transreid.train INFO: Epoch 179 done. Time per batch: 0.500[s] Speed: 255.9[samples/s] Peak mem: 27.9GB
+2026-10-04 17:33:11,626 transreid.train INFO: Epoch[180] Iteration[50/93] Loss: 6.565 (reid 0.027, kd 6.538), Acc: 0.996, Grad: 3.48, Base Lr: 6.61e-06 | dino 6.557, teacher_temp 0.07, koleo -0.1867, teacher_entropy 6.235, teacher_marginal_entropy 7.625, student_entropy 6.622, student_marginal_entropy 7.552, student_prototypes_used 66, teacher_prototypes_used 181, student_feat_std 0.03517, student_teacher_proto_agreement 0.4062
+2026-10-04 17:33:31,248 transreid.train INFO: Epoch 180 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:34:08,016 transreid.train INFO: Validation Results - Epoch: 180
+2026-10-04 17:34:08,017 transreid.train INFO: mAP: 31.2%
+2026-10-04 17:34:08,017 transreid.train INFO: CMC curve, Rank-1  :51.2%
+2026-10-04 17:34:08,017 transreid.train INFO: CMC curve, Rank-5  :74.1%
+2026-10-04 17:34:08,017 transreid.train INFO: CMC curve, Rank-10 :83.0%
+2026-10-04 17:34:08,494 transreid.train INFO: New best eval mAP: 31.2% (epoch 180) -> saved transformer_best.pth
+2026-10-04 17:34:37,839 transreid.train INFO: Epoch[181] Iteration[50/93] Loss: 6.543 (reid 0.013, kd 6.529), Acc: 0.997, Grad: 2.38, Base Lr: 6.01e-06 | dino 6.548, teacher_temp 0.07, koleo -0.1883, teacher_entropy 6.294, teacher_marginal_entropy 7.625, student_entropy 6.634, student_marginal_entropy 7.532, student_prototypes_used 68, teacher_prototypes_used 172, student_feat_std 0.03521, student_teacher_proto_agreement 0.4297
+2026-10-04 17:34:57,887 transreid.train INFO: Epoch 181 done. Time per batch: 0.505[s] Speed: 253.3[samples/s] Peak mem: 27.9GB
+2026-10-04 17:35:27,818 transreid.train INFO: Epoch[182] Iteration[50/93] Loss: 6.554 (reid 0.025, kd 6.528), Acc: 0.997, Grad: 3.81, Base Lr: 5.45e-06 | dino 6.547, teacher_temp 0.07, koleo -0.1905, teacher_entropy 6.225, teacher_marginal_entropy 7.625, student_entropy 6.62, student_marginal_entropy 7.538, student_prototypes_used 65, teacher_prototypes_used 174, student_feat_std 0.0351, student_teacher_proto_agreement 0.4219
+2026-10-04 17:35:47,418 transreid.train INFO: Epoch 182 done. Time per batch: 0.501[s] Speed: 255.4[samples/s] Peak mem: 27.9GB
+2026-10-04 17:36:17,298 transreid.train INFO: Epoch[183] Iteration[50/93] Loss: 6.550 (reid 0.027, kd 6.523), Acc: 0.997, Grad: 3.68, Base Lr: 4.92e-06 | dino 6.541, teacher_temp 0.07, koleo -0.1876, teacher_entropy 6.178, teacher_marginal_entropy 7.625, student_entropy 6.602, student_marginal_entropy 7.558, student_prototypes_used 56, teacher_prototypes_used 178, student_feat_std 0.0352, student_teacher_proto_agreement 0.3828
+2026-10-04 17:36:36,884 transreid.train INFO: Epoch 183 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:37:06,530 transreid.train INFO: Epoch[184] Iteration[50/93] Loss: 6.549 (reid 0.018, kd 6.530), Acc: 0.997, Grad: 2.73, Base Lr: 4.42e-06 | dino 6.549, teacher_temp 0.07, koleo -0.1872, teacher_entropy 6.258, teacher_marginal_entropy 7.625, student_entropy 6.614, student_marginal_entropy 7.532, student_prototypes_used 67, teacher_prototypes_used 167, student_feat_std 0.03508, student_teacher_proto_agreement 0.4766
+2026-10-04 17:37:26,123 transreid.train INFO: Epoch 184 done. Time per batch: 0.499[s] Speed: 256.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:37:55,800 transreid.train INFO: Epoch[185] Iteration[50/93] Loss: 6.549 (reid 0.019, kd 6.530), Acc: 0.997, Grad: 2.89, Base Lr: 3.95e-06 | dino 6.549, teacher_temp 0.07, koleo -0.1923, teacher_entropy 6.232, teacher_marginal_entropy 7.625, student_entropy 6.608, student_marginal_entropy 7.541, student_prototypes_used 60, teacher_prototypes_used 166, student_feat_std 0.03519, student_teacher_proto_agreement 0.4219
+2026-10-04 17:38:15,385 transreid.train INFO: Epoch 185 done. Time per batch: 0.499[s] Speed: 256.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:38:45,129 transreid.train INFO: Epoch[186] Iteration[50/93] Loss: 6.563 (reid 0.020, kd 6.543), Acc: 0.998, Grad: 3.01, Base Lr: 3.50e-06 | dino 6.561, teacher_temp 0.07, koleo -0.1846, teacher_entropy 6.232, teacher_marginal_entropy 7.625, student_entropy 6.64, student_marginal_entropy 7.545, student_prototypes_used 64, teacher_prototypes_used 183, student_feat_std 0.03496, student_teacher_proto_agreement 0.4219
+2026-10-04 17:39:04,706 transreid.train INFO: Epoch 186 done. Time per batch: 0.500[s] Speed: 256.1[samples/s] Peak mem: 27.9GB
+2026-10-04 17:39:34,597 transreid.train INFO: Epoch[187] Iteration[50/93] Loss: 6.542 (reid 0.022, kd 6.520), Acc: 0.996, Grad: 3.38, Base Lr: 3.09e-06 | dino 6.539, teacher_temp 0.07, koleo -0.1889, teacher_entropy 6.21, teacher_marginal_entropy 7.625, student_entropy 6.616, student_marginal_entropy 7.55, student_prototypes_used 68, teacher_prototypes_used 174, student_feat_std 0.03517, student_teacher_proto_agreement 0.4375
+2026-10-04 17:39:54,190 transreid.train INFO: Epoch 187 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:40:24,007 transreid.train INFO: Epoch[188] Iteration[50/93] Loss: 6.544 (reid 0.016, kd 6.528), Acc: 0.998, Grad: 2.41, Base Lr: 2.71e-06 | dino 6.547, teacher_temp 0.07, koleo -0.1894, teacher_entropy 6.247, teacher_marginal_entropy 7.625, student_entropy 6.599, student_marginal_entropy 7.531, student_prototypes_used 70, teacher_prototypes_used 167, student_feat_std 0.03506, student_teacher_proto_agreement 0.5234
+2026-10-04 17:40:43,575 transreid.train INFO: Epoch 188 done. Time per batch: 0.500[s] Speed: 255.9[samples/s] Peak mem: 27.9GB
+2026-10-04 17:41:13,329 transreid.train INFO: Epoch[189] Iteration[50/93] Loss: 6.553 (reid 0.021, kd 6.532), Acc: 0.997, Grad: 2.87, Base Lr: 2.36e-06 | dino 6.551, teacher_temp 0.07, koleo -0.1909, teacher_entropy 6.254, teacher_marginal_entropy 7.625, student_entropy 6.623, student_marginal_entropy 7.531, student_prototypes_used 72, teacher_prototypes_used 169, student_feat_std 0.03511, student_teacher_proto_agreement 0.4766
+2026-10-04 17:41:33,349 transreid.train INFO: Epoch 189 done. Time per batch: 0.504[s] Speed: 253.8[samples/s] Peak mem: 27.9GB
+2026-10-04 17:42:04,245 transreid.train INFO: Epoch[190] Iteration[50/93] Loss: 6.558 (reid 0.028, kd 6.529), Acc: 0.997, Grad: 3.07, Base Lr: 2.04e-06 | dino 6.548, teacher_temp 0.07, koleo -0.1891, teacher_entropy 6.227, teacher_marginal_entropy 7.625, student_entropy 6.651, student_marginal_entropy 7.556, student_prototypes_used 60, teacher_prototypes_used 181, student_feat_std 0.03516, student_teacher_proto_agreement 0.375
+2026-10-04 17:42:23,891 transreid.train INFO: Epoch 190 done. Time per batch: 0.502[s] Speed: 254.7[samples/s] Peak mem: 27.9GB
+2026-10-04 17:43:00,412 transreid.train INFO: Validation Results - Epoch: 190
+2026-10-04 17:43:00,413 transreid.train INFO: mAP: 31.4%
+2026-10-04 17:43:00,414 transreid.train INFO: CMC curve, Rank-1  :51.5%
+2026-10-04 17:43:00,414 transreid.train INFO: CMC curve, Rank-5  :74.8%
+2026-10-04 17:43:00,414 transreid.train INFO: CMC curve, Rank-10 :82.7%
+2026-10-04 17:43:01,339 transreid.train INFO: New best eval mAP: 31.4% (epoch 190) -> saved transformer_best.pth
+2026-10-04 17:43:30,194 transreid.train INFO: Epoch[191] Iteration[50/93] Loss: 6.555 (reid 0.021, kd 6.534), Acc: 0.997, Grad: 2.49, Base Lr: 1.74e-06 | dino 6.553, teacher_temp 0.07, koleo -0.1898, teacher_entropy 6.249, teacher_marginal_entropy 7.625, student_entropy 6.604, student_marginal_entropy 7.535, student_prototypes_used 62, teacher_prototypes_used 172, student_feat_std 0.03501, student_teacher_proto_agreement 0.4531
+2026-10-04 17:43:49,785 transreid.train INFO: Epoch 191 done. Time per batch: 0.499[s] Speed: 256.6[samples/s] Peak mem: 27.9GB
+2026-10-04 17:44:19,600 transreid.train INFO: Epoch[192] Iteration[50/93] Loss: 6.547 (reid 0.017, kd 6.529), Acc: 0.997, Grad: 2.46, Base Lr: 1.48e-06 | dino 6.548, teacher_temp 0.07, koleo -0.1893, teacher_entropy 6.286, teacher_marginal_entropy 7.625, student_entropy 6.638, student_marginal_entropy 7.53, student_prototypes_used 69, teacher_prototypes_used 170, student_feat_std 0.03506, student_teacher_proto_agreement 0.5156
+2026-10-04 17:44:39,209 transreid.train INFO: Epoch 192 done. Time per batch: 0.501[s] Speed: 255.6[samples/s] Peak mem: 27.9GB
+2026-10-04 17:45:09,056 transreid.train INFO: Epoch[193] Iteration[50/93] Loss: 6.559 (reid 0.022, kd 6.536), Acc: 0.997, Grad: 2.82, Base Lr: 1.25e-06 | dino 6.555, teacher_temp 0.07, koleo -0.1898, teacher_entropy 6.241, teacher_marginal_entropy 7.625, student_entropy 6.612, student_marginal_entropy 7.54, student_prototypes_used 66, teacher_prototypes_used 176, student_feat_std 0.03518, student_teacher_proto_agreement 0.3906
+2026-10-04 17:45:28,650 transreid.train INFO: Epoch 193 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:45:58,488 transreid.train INFO: Epoch[194] Iteration[50/93] Loss: 6.547 (reid 0.015, kd 6.532), Acc: 0.997, Grad: 2.49, Base Lr: 1.05e-06 | dino 6.551, teacher_temp 0.07, koleo -0.1917, teacher_entropy 6.23, teacher_marginal_entropy 7.625, student_entropy 6.58, student_marginal_entropy 7.53, student_prototypes_used 62, teacher_prototypes_used 178, student_feat_std 0.0351, student_teacher_proto_agreement 0.4609
+2026-10-04 17:46:18,486 transreid.train INFO: Epoch 194 done. Time per batch: 0.505[s] Speed: 253.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:46:48,249 transreid.train INFO: Epoch[195] Iteration[50/93] Loss: 6.539 (reid 0.018, kd 6.521), Acc: 0.997, Grad: 2.62, Base Lr: 8.85e-07 | dino 6.54, teacher_temp 0.07, koleo -0.1903, teacher_entropy 6.21, teacher_marginal_entropy 7.625, student_entropy 6.582, student_marginal_entropy 7.531, student_prototypes_used 63, teacher_prototypes_used 167, student_feat_std 0.03509, student_teacher_proto_agreement 0.4688
+2026-10-04 17:47:07,791 transreid.train INFO: Epoch 195 done. Time per batch: 0.498[s] Speed: 256.8[samples/s] Peak mem: 27.9GB
+2026-10-04 17:47:37,457 transreid.train INFO: Epoch[196] Iteration[50/93] Loss: 6.549 (reid 0.021, kd 6.527), Acc: 0.997, Grad: 3.10, Base Lr: 7.46e-07 | dino 6.546, teacher_temp 0.07, koleo -0.1915, teacher_entropy 6.215, teacher_marginal_entropy 7.625, student_entropy 6.602, student_marginal_entropy 7.544, student_prototypes_used 59, teacher_prototypes_used 176, student_feat_std 0.03519, student_teacher_proto_agreement 0.3828
+2026-10-04 17:47:57,536 transreid.train INFO: Epoch 196 done. Time per batch: 0.504[s] Speed: 254.0[samples/s] Peak mem: 27.9GB
+2026-10-04 17:48:27,756 transreid.train INFO: Epoch[197] Iteration[50/93] Loss: 6.546 (reid 0.014, kd 6.532), Acc: 0.997, Grad: 2.38, Base Lr: 6.38e-07 | dino 6.551, teacher_temp 0.07, koleo -0.193, teacher_entropy 6.28, teacher_marginal_entropy 7.625, student_entropy 6.63, student_marginal_entropy 7.536, student_prototypes_used 55, teacher_prototypes_used 156, student_feat_std 0.03496, student_teacher_proto_agreement 0.4297
+2026-10-04 17:48:47,402 transreid.train INFO: Epoch 197 done. Time per batch: 0.501[s] Speed: 255.5[samples/s] Peak mem: 27.9GB
+2026-10-04 17:49:17,005 transreid.train INFO: Epoch[198] Iteration[50/93] Loss: 6.546 (reid 0.018, kd 6.528), Acc: 0.997, Grad: 3.25, Base Lr: 5.62e-07 | dino 6.548, teacher_temp 0.07, koleo -0.1931, teacher_entropy 6.255, teacher_marginal_entropy 7.625, student_entropy 6.613, student_marginal_entropy 7.532, student_prototypes_used 64, teacher_prototypes_used 162, student_feat_std 0.03511, student_teacher_proto_agreement 0.4688
+2026-10-04 17:49:36,659 transreid.train INFO: Epoch 198 done. Time per batch: 0.499[s] Speed: 256.4[samples/s] Peak mem: 27.9GB
+2026-10-04 17:50:06,280 transreid.train INFO: Epoch[199] Iteration[50/93] Loss: 6.556 (reid 0.027, kd 6.529), Acc: 0.996, Grad: 3.80, Base Lr: 5.15e-07 | dino 6.548, teacher_temp 0.07, koleo -0.1919, teacher_entropy 6.304, teacher_marginal_entropy 7.625, student_entropy 6.642, student_marginal_entropy 7.526, student_prototypes_used 63, teacher_prototypes_used 174, student_feat_std 0.03506, student_teacher_proto_agreement 0.4062
+2026-10-04 17:50:26,280 transreid.train INFO: Epoch 199 done. Time per batch: 0.504[s] Speed: 254.0[samples/s] Peak mem: 27.9GB

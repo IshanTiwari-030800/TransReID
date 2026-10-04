@@ -1,0 +1,23 @@
+/mnt/data/ishant/TransReID/TransReID/kd/teacher.py:59: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(cfg.KD.TEACHER.WEIGHT, map_location='cpu')
+/mnt/data/ishant/TransReID/TransReID/loss/center_loss.py:25: UserWarning: expandable_segments not supported on this platform (Triggered internally at ../c10/hip/HIPAllocatorConfig.h:29.)
+  self.centers = nn.Parameter(torch.randn(self.num_classes, self.feat_dim).cuda())
+/mnt/data/ishant/TransReID/TransReID/processor/kd_processor.py:82: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = amp.GradScaler()
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /mnt/data/ishant/.netrc.
+wandb: Currently logged in as: ishan-tiwari-it-jsr (staghorn) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: setting up run ax83jpt3
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /mnt/data/ishant/TransReID/TransReID/wandb/run-20261004_145502-ax83jpt3
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run market1501_dino_kd
+wandb: ⭐️ View project at https://wandb.ai/staghorn/transreid-kd
+wandb: 🚀 View run at https://wandb.ai/staghorn/transreid-kd/runs/ax83jpt3
+/mnt/data/ishant/TransReID/TransReID/utils/metrics.py:12: UserWarning: This overload of addmm_ is deprecated:
+	addmm_(Number beta, Number alpha, Tensor mat1, Tensor mat2)
+Consider using one of the following signatures instead:
+	addmm_(Tensor mat1, Tensor mat2, *, Number beta = 1, Number alpha = 1) (Triggered internally at ../torch/csrc/utils/python_arg_parser.cpp:1642.)
+  dist_mat.addmm_(1, -2, qf, gf.t())
+/mnt/data/ishant/TransReID/TransReID/processor/kd_processor.py:163: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with amp.autocast(enabled=True):
+slurmstepd: error: *** JOB 1743 ON iisc CANCELLED AT 2026-10-04T17:50:27 ***

@@ -1,0 +1,636 @@
+2026-10-04 14:54:56,182 transreid INFO: Saving model in the path :kd_runs/market1501/soft_kd
+2026-10-04 14:54:56,183 transreid INFO: Namespace(config_file='configs/KD/Market/soft_kd.yml', opts=['SOLVER.RESUME', 'True', 'WANDB.NAME', 'market1501_soft_kd'], local_rank=0)
+2026-10-04 14:54:56,190 transreid INFO: Code revision: 686121f14f4e9913adc37dfe413e68d9a001443e (with uncommitted changes)
+2026-10-04 14:54:56,190 transreid INFO: Loaded configuration file configs/KD/Market/soft_kd.yml
+2026-10-04 14:54:56,190 transreid INFO: Running with config:
+DATALOADER:
+  NUM_INSTANCE: 4
+  NUM_WORKERS: 8
+  SAMPLER: softmax_triplet
+DATASETS:
+  NAMES: market1501
+  ROOT_DIR: /mnt/data/ishant/datasets/
+INPUT:
+  NUM_VIEWS: 1
+  PADDING: 10
+  PIXEL_MEAN: [0.5, 0.5, 0.5]
+  PIXEL_STD: [0.5, 0.5, 0.5]
+  PROB: 0.5
+  RE_PROB: 0.5
+  SIZE_TEST: [256, 128]
+  SIZE_TRAIN: [256, 128]
+KD:
+  DINO:
+    BOTTLENECK_DIM: 256
+    CENTERING: sinkhorn_knopp
+    CENTER_MOMENTUM: 0.9
+    FREEZE_LAST_LAYER_EPOCHS: 1
+    HEAD_MOMENTUM: 0.996
+    HIDDEN_DIM: 2048
+    KMEANS_ITERS: 30
+    KOLEO_EXCLUDE_SAME_ID: True
+    KOLEO_WEIGHT: 0.1
+    OUT_DIM: 4096
+    SAME_VIEW_PAIRS: True
+    SK_ITERS: 3
+    STUDENT_TEMP: 0.1
+    STUDENT_VIEWS: 1
+    TEACHER_HEAD: kmeans
+    TEACHER_TEMP: 0.07
+    WARMUP_TEACHER_TEMP: 0.04
+    WARMUP_TEACHER_TEMP_EPOCHS: 30
+    WEIGHT: 1.0
+  METHOD: soft
+  SOFT:
+    TEMPERATURE: 4.0
+    WEIGHT: 1.0
+  TEACHER:
+    CONFIG: configs/Market/vit_base_p16_control.yml
+    EVAL_AT_START: True
+    WEIGHT: /mnt/data/ishant/TransReID/logs/market_vit_base_p16_control/transformer_best.pth
+MODEL:
+  ATT_DROP_RATE: 0.0
+  COS_LAYER: False
+  DEFORM:
+    BLOCKS: []
+    DOWNSAMPLE: 2
+    GROUPS: 4
+    KERNEL: 5
+    OFFSET_RANGE: 2.0
+  DEVICE: cuda
+  DEVICE_ID: 0
+  DEVIDE_LENGTH: 4
+  DIST_TRAIN: False
+  DROP_OUT: 0.0
+  DROP_PATH: 0.1
+  GRAD_CHECKPOINT: False
+  ID_LOSS_TYPE: softmax
+  ID_LOSS_WEIGHT: 1.0
+  IF_LABELSMOOTH: off
+  IF_WITH_CENTER: no
+  JPM: False
+  LAST_STRIDE: 1
+  METRIC_LOSS_TYPE: triplet
+  NAME: transformer
+  NECK: bnneck
+  NO_MARGIN: True
+  PRETRAIN_CHOICE: scratch
+  PRETRAIN_PATH: 
+  RE_ARRANGE: True
+  SHIFT_NUM: 5
+  SHUFFLE_GROUP: 2
+  SIE_CAMERA: False
+  SIE_COE: 3.0
+  SIE_VIEW: False
+  STRIDE_SIZE: [8, 8]
+  TRANSFORMER_TYPE: deformable_vit_base_patch8_TransReID
+  TRIPLET_LOSS_WEIGHT: 1.0
+OUTPUT_DIR: kd_runs/market1501/soft_kd
+SOLVER:
+  BASE_LR: 0.00025
+  BIAS_LR_FACTOR: 1
+  CENTER_LOSS_WEIGHT: 0.0005
+  CENTER_LR: 0.5
+  CHECKPOINT_PERIOD: 10
+  CLIP_GRAD: 3.0
+  COSINE_MARGIN: 0.5
+  COSINE_SCALE: 30
+  EVAL_PERIOD: 10
+  GAMMA: 0.1
+  IMS_PER_BATCH: 128
+  LARGE_FC_LR: False
+  LOG_PERIOD: 50
+  MARGIN: 0.3
+  MAX_EPOCHS: 200
+  MAX_ITERS_PER_EPOCH: 0
+  MOMENTUM: 0.9
+  OPTIMIZER_NAME: AdamW
+  RESUME: True
+  SEED: 1234
+  STEPS: (40, 70)
+  WARMUP_EPOCHS: 10
+  WARMUP_FACTOR: 0.01
+  WARMUP_METHOD: linear
+  WEIGHT_DECAY: 0.05
+  WEIGHT_DECAY_BIAS: 0.0005
+TEST:
+  DIST_MAT: dist_mat.npy
+  EVAL: True
+  FEAT_NORM: yes
+  IMS_PER_BATCH: 256
+  NECK_FEAT: before
+  RE_RANKING: False
+  WEIGHT: 
+WANDB:
+  ENABLED: True
+  NAME: market1501_soft_kd
+  PROJECT: transreid-kd
+2026-10-04 14:55:03,343 transreid.train INFO: Teacher: vit_base_patch16_224_TransReID from /mnt/data/ishant/TransReID/logs/market_vit_base_p16_control/transformer_best.pth (sha256 5735e77dd4b0015ae4fe3ff061e217a1ad8cc00a802e443c5725882543aa14e3)
+2026-10-04 14:55:03,364 transreid INFO: Student: deformable_vit_base_patch8_TransReID (87.0M params incl. KD head), initialised from: random
+2026-10-04 14:55:04,885 transreid.train INFO: SOLVER.RESUME is on but kd_runs/market1501/soft_kd/checkpoint_latest.pth does not exist; starting from scratch
+2026-10-04 14:55:41,009 transreid.train INFO: Teacher on val: mAP 87.3%, Rank-1 94.6%, Rank-5 98.3%
+2026-10-04 14:55:41,013 transreid.train INFO: start training: KD method soft, student sees 1 view(s), teacher sees 1
+2026-10-04 14:56:06,246 transreid.train INFO: Epoch[1] Iteration[50/93] Loss: 17.795 (reid 8.532, kd 9.263), Acc: 0.011, Grad: 8.92, Base Lr: 2.72e-05 | soft_kl 9.263, top1_agreement 0.01562, teacher_acc 1
+2026-10-04 14:56:24,404 transreid.train INFO: Epoch 1 done. Time per batch: 0.467[s] Speed: 274.4[samples/s] Peak mem: 27.7GB
+2026-10-04 14:56:50,414 transreid.train INFO: Epoch[2] Iteration[50/93] Loss: 16.175 (reid 7.295, kd 8.880), Acc: 0.018, Grad: 7.82, Base Lr: 5.20e-05 | soft_kl 8.88, top1_agreement 0, teacher_acc 1
+2026-10-04 14:57:09,130 transreid.train INFO: Epoch 2 done. Time per batch: 0.468[s] Speed: 273.7[samples/s] Peak mem: 27.7GB
+2026-10-04 14:57:36,649 transreid.train INFO: Epoch[3] Iteration[50/93] Loss: 15.287 (reid 6.797, kd 8.490), Acc: 0.036, Grad: 10.61, Base Lr: 7.67e-05 | soft_kl 8.49, top1_agreement 0.07812, teacher_acc 1
+2026-10-04 14:57:54,911 transreid.train INFO: Epoch 3 done. Time per batch: 0.464[s] Speed: 275.9[samples/s] Peak mem: 27.7GB
+2026-10-04 14:58:22,354 transreid.train INFO: Epoch[4] Iteration[50/93] Loss: 14.302 (reid 6.316, kd 7.986), Acc: 0.061, Grad: 11.90, Base Lr: 1.02e-04 | soft_kl 7.986, top1_agreement 0.03125, teacher_acc 0.9922
+2026-10-04 14:58:40,644 transreid.train INFO: Epoch 4 done. Time per batch: 0.464[s] Speed: 276.2[samples/s] Peak mem: 27.7GB
+2026-10-04 14:59:07,676 transreid.train INFO: Epoch[5] Iteration[50/93] Loss: 13.365 (reid 5.874, kd 7.491), Acc: 0.079, Grad: 13.78, Base Lr: 1.26e-04 | soft_kl 7.491, top1_agreement 0.1328, teacher_acc 1
+2026-10-04 14:59:25,919 transreid.train INFO: Epoch 5 done. Time per batch: 0.463[s] Speed: 276.5[samples/s] Peak mem: 27.7GB
+2026-10-04 14:59:53,316 transreid.train INFO: Epoch[6] Iteration[50/93] Loss: 12.477 (reid 5.383, kd 7.094), Acc: 0.115, Grad: 14.62, Base Lr: 1.51e-04 | soft_kl 7.094, top1_agreement 0.1875, teacher_acc 1
+2026-10-04 15:00:12,057 transreid.train INFO: Epoch 6 done. Time per batch: 0.472[s] Speed: 271.1[samples/s] Peak mem: 27.7GB
+2026-10-04 15:00:39,645 transreid.train INFO: Epoch[7] Iteration[50/93] Loss: 11.690 (reid 4.958, kd 6.732), Acc: 0.150, Grad: 16.94, Base Lr: 1.76e-04 | soft_kl 6.732, top1_agreement 0.2266, teacher_acc 1
+2026-10-04 15:00:57,886 transreid.train INFO: Epoch 7 done. Time per batch: 0.463[s] Speed: 276.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:01:24,715 transreid.train INFO: Epoch[8] Iteration[50/93] Loss: 10.903 (reid 4.616, kd 6.287), Acc: 0.189, Grad: 17.97, Base Lr: 2.00e-04 | soft_kl 6.287, top1_agreement 0.1875, teacher_acc 1
+2026-10-04 15:01:43,438 transreid.train INFO: Epoch 8 done. Time per batch: 0.467[s] Speed: 274.0[samples/s] Peak mem: 27.7GB
+2026-10-04 15:02:10,539 transreid.train INFO: Epoch[9] Iteration[50/93] Loss: 10.205 (reid 4.224, kd 5.981), Acc: 0.247, Grad: 17.16, Base Lr: 2.25e-04 | soft_kl 5.981, top1_agreement 0.2266, teacher_acc 1
+2026-10-04 15:02:28,817 transreid.train INFO: Epoch 9 done. Time per batch: 0.465[s] Speed: 275.4[samples/s] Peak mem: 27.7GB
+2026-10-04 15:02:56,296 transreid.train INFO: Epoch[10] Iteration[50/93] Loss: 9.606 (reid 3.925, kd 5.681), Acc: 0.299, Grad: 20.90, Base Lr: 2.48e-04 | soft_kl 5.681, top1_agreement 0.3984, teacher_acc 1
+2026-10-04 15:03:15,033 transreid.train INFO: Epoch 10 done. Time per batch: 0.469[s] Speed: 272.6[samples/s] Peak mem: 27.7GB
+2026-10-04 15:03:51,755 transreid.train INFO: Validation Results - Epoch: 10
+2026-10-04 15:03:51,756 transreid.train INFO: mAP: 23.2%
+2026-10-04 15:03:51,756 transreid.train INFO: CMC curve, Rank-1  :39.0%
+2026-10-04 15:03:51,756 transreid.train INFO: CMC curve, Rank-5  :62.1%
+2026-10-04 15:03:51,756 transreid.train INFO: CMC curve, Rank-10 :72.1%
+2026-10-04 15:03:52,056 transreid.train INFO: New best eval mAP: 23.2% (epoch 10) -> saved transformer_best.pth
+2026-10-04 15:04:18,732 transreid.train INFO: Epoch[11] Iteration[50/93] Loss: 9.010 (reid 3.632, kd 5.378), Acc: 0.344, Grad: 19.63, Base Lr: 2.48e-04 | soft_kl 5.378, top1_agreement 0.5156, teacher_acc 0.9922
+2026-10-04 15:04:37,468 transreid.train INFO: Epoch 11 done. Time per batch: 0.468[s] Speed: 273.4[samples/s] Peak mem: 27.7GB
+2026-10-04 15:05:04,361 transreid.train INFO: Epoch[12] Iteration[50/93] Loss: 8.438 (reid 3.336, kd 5.102), Acc: 0.395, Grad: 21.44, Base Lr: 2.48e-04 | soft_kl 5.102, top1_agreement 0.4531, teacher_acc 1
+2026-10-04 15:05:22,714 transreid.train INFO: Epoch 12 done. Time per batch: 0.464[s] Speed: 275.9[samples/s] Peak mem: 27.7GB
+2026-10-04 15:05:49,829 transreid.train INFO: Epoch[13] Iteration[50/93] Loss: 8.043 (reid 3.112, kd 4.931), Acc: 0.440, Grad: 24.71, Base Lr: 2.47e-04 | soft_kl 4.931, top1_agreement 0.5859, teacher_acc 1
+2026-10-04 15:06:08,626 transreid.train INFO: Epoch 13 done. Time per batch: 0.468[s] Speed: 273.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:06:35,834 transreid.train INFO: Epoch[14] Iteration[50/93] Loss: 7.681 (reid 2.949, kd 4.732), Acc: 0.469, Grad: 22.28, Base Lr: 2.47e-04 | soft_kl 4.732, top1_agreement 0.5859, teacher_acc 1
+2026-10-04 15:06:54,131 transreid.train INFO: Epoch 14 done. Time per batch: 0.465[s] Speed: 275.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:07:21,284 transreid.train INFO: Epoch[15] Iteration[50/93] Loss: 7.173 (reid 2.698, kd 4.475), Acc: 0.529, Grad: 24.52, Base Lr: 2.47e-04 | soft_kl 4.475, top1_agreement 0.6641, teacher_acc 1
+2026-10-04 15:07:40,038 transreid.train INFO: Epoch 15 done. Time per batch: 0.469[s] Speed: 272.6[samples/s] Peak mem: 27.7GB
+2026-10-04 15:08:07,205 transreid.train INFO: Epoch[16] Iteration[50/93] Loss: 6.699 (reid 2.474, kd 4.226), Acc: 0.567, Grad: 22.48, Base Lr: 2.46e-04 | soft_kl 4.226, top1_agreement 0.6094, teacher_acc 1
+2026-10-04 15:08:25,951 transreid.train INFO: Epoch 16 done. Time per batch: 0.469[s] Speed: 273.0[samples/s] Peak mem: 27.7GB
+2026-10-04 15:08:53,096 transreid.train INFO: Epoch[17] Iteration[50/93] Loss: 6.532 (reid 2.380, kd 4.153), Acc: 0.591, Grad: 25.79, Base Lr: 2.46e-04 | soft_kl 4.153, top1_agreement 0.6406, teacher_acc 1
+2026-10-04 15:09:11,393 transreid.train INFO: Epoch 17 done. Time per batch: 0.463[s] Speed: 276.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:09:39,035 transreid.train INFO: Epoch[18] Iteration[50/93] Loss: 6.169 (reid 2.218, kd 3.950), Acc: 0.629, Grad: 25.97, Base Lr: 2.45e-04 | soft_kl 3.95, top1_agreement 0.6953, teacher_acc 1
+2026-10-04 15:09:57,812 transreid.train INFO: Epoch 18 done. Time per batch: 0.471[s] Speed: 271.8[samples/s] Peak mem: 27.7GB
+2026-10-04 15:10:25,078 transreid.train INFO: Epoch[19] Iteration[50/93] Loss: 5.822 (reid 2.090, kd 3.733), Acc: 0.643, Grad: 24.30, Base Lr: 2.44e-04 | soft_kl 3.733, top1_agreement 0.6328, teacher_acc 1
+2026-10-04 15:10:43,867 transreid.train INFO: Epoch 19 done. Time per batch: 0.471[s] Speed: 271.5[samples/s] Peak mem: 27.7GB
+2026-10-04 15:11:11,456 transreid.train INFO: Epoch[20] Iteration[50/93] Loss: 5.575 (reid 1.960, kd 3.615), Acc: 0.675, Grad: 24.89, Base Lr: 2.44e-04 | soft_kl 3.615, top1_agreement 0.7812, teacher_acc 1
+2026-10-04 15:11:30,220 transreid.train INFO: Epoch 20 done. Time per batch: 0.471[s] Speed: 271.6[samples/s] Peak mem: 27.7GB
+2026-10-04 15:12:07,108 transreid.train INFO: Validation Results - Epoch: 20
+2026-10-04 15:12:07,109 transreid.train INFO: mAP: 33.1%
+2026-10-04 15:12:07,109 transreid.train INFO: CMC curve, Rank-1  :52.8%
+2026-10-04 15:12:07,109 transreid.train INFO: CMC curve, Rank-5  :75.4%
+2026-10-04 15:12:07,109 transreid.train INFO: CMC curve, Rank-10 :83.0%
+2026-10-04 15:12:07,594 transreid.train INFO: New best eval mAP: 33.1% (epoch 20) -> saved transformer_best.pth
+2026-10-04 15:12:34,218 transreid.train INFO: Epoch[21] Iteration[50/93] Loss: 5.291 (reid 1.849, kd 3.443), Acc: 0.699, Grad: 25.97, Base Lr: 2.43e-04 | soft_kl 3.443, top1_agreement 0.7969, teacher_acc 1
+2026-10-04 15:12:52,522 transreid.train INFO: Epoch 21 done. Time per batch: 0.466[s] Speed: 274.9[samples/s] Peak mem: 27.7GB
+2026-10-04 15:13:20,214 transreid.train INFO: Epoch[22] Iteration[50/93] Loss: 5.075 (reid 1.758, kd 3.317), Acc: 0.720, Grad: 25.34, Base Lr: 2.43e-04 | soft_kl 3.317, top1_agreement 0.7266, teacher_acc 1
+2026-10-04 15:13:38,514 transreid.train INFO: Epoch 22 done. Time per batch: 0.465[s] Speed: 275.5[samples/s] Peak mem: 27.7GB
+2026-10-04 15:14:05,875 transreid.train INFO: Epoch[23] Iteration[50/93] Loss: 4.926 (reid 1.699, kd 3.227), Acc: 0.733, Grad: 25.11, Base Lr: 2.42e-04 | soft_kl 3.227, top1_agreement 0.8281, teacher_acc 1
+2026-10-04 15:14:24,253 transreid.train INFO: Epoch 23 done. Time per batch: 0.468[s] Speed: 273.6[samples/s] Peak mem: 27.7GB
+2026-10-04 15:14:51,485 transreid.train INFO: Epoch[24] Iteration[50/93] Loss: 4.654 (reid 1.591, kd 3.063), Acc: 0.757, Grad: 27.88, Base Lr: 2.41e-04 | soft_kl 3.063, top1_agreement 0.875, teacher_acc 1
+2026-10-04 15:15:09,774 transreid.train INFO: Epoch 24 done. Time per batch: 0.466[s] Speed: 274.8[samples/s] Peak mem: 27.7GB
+2026-10-04 15:15:37,084 transreid.train INFO: Epoch[25] Iteration[50/93] Loss: 4.472 (reid 1.491, kd 2.981), Acc: 0.774, Grad: 27.28, Base Lr: 2.41e-04 | soft_kl 2.981, top1_agreement 0.8047, teacher_acc 1
+2026-10-04 15:15:55,436 transreid.train INFO: Epoch 25 done. Time per batch: 0.466[s] Speed: 274.6[samples/s] Peak mem: 27.7GB
+2026-10-04 15:16:22,924 transreid.train INFO: Epoch[26] Iteration[50/93] Loss: 4.219 (reid 1.400, kd 2.819), Acc: 0.794, Grad: 28.02, Base Lr: 2.40e-04 | soft_kl 2.819, top1_agreement 0.7422, teacher_acc 1
+2026-10-04 15:16:41,316 transreid.train INFO: Epoch 26 done. Time per batch: 0.467[s] Speed: 274.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:17:08,512 transreid.train INFO: Epoch[27] Iteration[50/93] Loss: 4.065 (reid 1.350, kd 2.715), Acc: 0.805, Grad: 25.95, Base Lr: 2.39e-04 | soft_kl 2.715, top1_agreement 0.875, teacher_acc 1
+2026-10-04 15:17:27,303 transreid.train INFO: Epoch 27 done. Time per batch: 0.471[s] Speed: 271.9[samples/s] Peak mem: 27.7GB
+2026-10-04 15:17:54,861 transreid.train INFO: Epoch[28] Iteration[50/93] Loss: 3.981 (reid 1.316, kd 2.665), Acc: 0.820, Grad: 27.21, Base Lr: 2.38e-04 | soft_kl 2.665, top1_agreement 0.8281, teacher_acc 1
+2026-10-04 15:18:13,215 transreid.train INFO: Epoch 28 done. Time per batch: 0.465[s] Speed: 275.0[samples/s] Peak mem: 27.7GB
+2026-10-04 15:18:40,596 transreid.train INFO: Epoch[29] Iteration[50/93] Loss: 3.667 (reid 1.172, kd 2.495), Acc: 0.839, Grad: 26.55, Base Lr: 2.37e-04 | soft_kl 2.495, top1_agreement 0.8594, teacher_acc 1
+2026-10-04 15:18:58,921 transreid.train INFO: Epoch 29 done. Time per batch: 0.466[s] Speed: 274.7[samples/s] Peak mem: 27.7GB
+2026-10-04 15:19:26,154 transreid.train INFO: Epoch[30] Iteration[50/93] Loss: 3.628 (reid 1.153, kd 2.474), Acc: 0.841, Grad: 28.62, Base Lr: 2.36e-04 | soft_kl 2.474, top1_agreement 0.8672, teacher_acc 1
+2026-10-04 15:19:44,571 transreid.train INFO: Epoch 30 done. Time per batch: 0.467[s] Speed: 274.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:20:21,623 transreid.train INFO: Validation Results - Epoch: 30
+2026-10-04 15:20:21,624 transreid.train INFO: mAP: 37.5%
+2026-10-04 15:20:21,624 transreid.train INFO: CMC curve, Rank-1  :59.2%
+2026-10-04 15:20:21,624 transreid.train INFO: CMC curve, Rank-5  :79.2%
+2026-10-04 15:20:21,624 transreid.train INFO: CMC curve, Rank-10 :86.2%
+2026-10-04 15:20:22,107 transreid.train INFO: New best eval mAP: 37.5% (epoch 30) -> saved transformer_best.pth
+2026-10-04 15:20:49,945 transreid.train INFO: Epoch[31] Iteration[50/93] Loss: 3.377 (reid 1.043, kd 2.333), Acc: 0.858, Grad: 25.04, Base Lr: 2.35e-04 | soft_kl 2.333, top1_agreement 0.8672, teacher_acc 1
+2026-10-04 15:21:08,788 transreid.train INFO: Epoch 31 done. Time per batch: 0.472[s] Speed: 271.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:21:36,112 transreid.train INFO: Epoch[32] Iteration[50/93] Loss: 3.286 (reid 0.986, kd 2.300), Acc: 0.875, Grad: 26.25, Base Lr: 2.35e-04 | soft_kl 2.3, top1_agreement 0.9375, teacher_acc 1
+2026-10-04 15:21:55,046 transreid.train INFO: Epoch 32 done. Time per batch: 0.474[s] Speed: 270.0[samples/s] Peak mem: 27.7GB
+2026-10-04 15:22:22,239 transreid.train INFO: Epoch[33] Iteration[50/93] Loss: 3.190 (reid 0.959, kd 2.231), Acc: 0.872, Grad: 28.30, Base Lr: 2.34e-04 | soft_kl 2.231, top1_agreement 0.9062, teacher_acc 1
+2026-10-04 15:22:40,623 transreid.train INFO: Epoch 33 done. Time per batch: 0.467[s] Speed: 274.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:23:07,673 transreid.train INFO: Epoch[34] Iteration[50/93] Loss: 3.207 (reid 0.982, kd 2.225), Acc: 0.872, Grad: 27.31, Base Lr: 2.33e-04 | soft_kl 2.225, top1_agreement 0.8672, teacher_acc 1
+2026-10-04 15:23:25,931 transreid.train INFO: Epoch 34 done. Time per batch: 0.463[s] Speed: 276.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:23:53,548 transreid.train INFO: Epoch[35] Iteration[50/93] Loss: 3.001 (reid 0.878, kd 2.123), Acc: 0.884, Grad: 25.83, Base Lr: 2.32e-04 | soft_kl 2.123, top1_agreement 0.9219, teacher_acc 1
+2026-10-04 15:24:11,863 transreid.train INFO: Epoch 35 done. Time per batch: 0.466[s] Speed: 274.9[samples/s] Peak mem: 27.7GB
+2026-10-04 15:24:39,070 transreid.train INFO: Epoch[36] Iteration[50/93] Loss: 2.899 (reid 0.830, kd 2.070), Acc: 0.894, Grad: 27.67, Base Lr: 2.31e-04 | soft_kl 2.07, top1_agreement 0.9219, teacher_acc 1
+2026-10-04 15:24:57,383 transreid.train INFO: Epoch 36 done. Time per batch: 0.465[s] Speed: 275.6[samples/s] Peak mem: 27.7GB
+2026-10-04 15:25:24,425 transreid.train INFO: Epoch[37] Iteration[50/93] Loss: 2.815 (reid 0.775, kd 2.040), Acc: 0.900, Grad: 28.78, Base Lr: 2.30e-04 | soft_kl 2.04, top1_agreement 0.9219, teacher_acc 1
+2026-10-04 15:25:42,709 transreid.train INFO: Epoch 37 done. Time per batch: 0.464[s] Speed: 275.9[samples/s] Peak mem: 27.7GB
+2026-10-04 15:26:09,755 transreid.train INFO: Epoch[38] Iteration[50/93] Loss: 2.756 (reid 0.787, kd 1.969), Acc: 0.904, Grad: 24.16, Base Lr: 2.28e-04 | soft_kl 1.969, top1_agreement 0.9297, teacher_acc 1
+2026-10-04 15:26:28,068 transreid.train INFO: Epoch 38 done. Time per batch: 0.464[s] Speed: 275.7[samples/s] Peak mem: 27.7GB
+2026-10-04 15:26:55,265 transreid.train INFO: Epoch[39] Iteration[50/93] Loss: 2.521 (reid 0.676, kd 1.844), Acc: 0.911, Grad: 25.63, Base Lr: 2.27e-04 | soft_kl 1.844, top1_agreement 0.9219, teacher_acc 1
+2026-10-04 15:27:13,604 transreid.train INFO: Epoch 39 done. Time per batch: 0.466[s] Speed: 274.5[samples/s] Peak mem: 27.7GB
+2026-10-04 15:27:40,847 transreid.train INFO: Epoch[40] Iteration[50/93] Loss: 2.548 (reid 0.677, kd 1.871), Acc: 0.917, Grad: 26.28, Base Lr: 2.26e-04 | soft_kl 1.871, top1_agreement 0.9297, teacher_acc 1
+2026-10-04 15:27:59,692 transreid.train INFO: Epoch 40 done. Time per batch: 0.471[s] Speed: 272.0[samples/s] Peak mem: 27.7GB
+2026-10-04 15:28:37,472 transreid.train INFO: Validation Results - Epoch: 40
+2026-10-04 15:28:37,472 transreid.train INFO: mAP: 37.3%
+2026-10-04 15:28:37,472 transreid.train INFO: CMC curve, Rank-1  :58.4%
+2026-10-04 15:28:37,473 transreid.train INFO: CMC curve, Rank-5  :79.0%
+2026-10-04 15:28:37,473 transreid.train INFO: CMC curve, Rank-10 :85.7%
+2026-10-04 15:29:04,177 transreid.train INFO: Epoch[41] Iteration[50/93] Loss: 2.449 (reid 0.639, kd 1.809), Acc: 0.918, Grad: 23.21, Base Lr: 2.25e-04 | soft_kl 1.809, top1_agreement 0.9141, teacher_acc 1
+2026-10-04 15:29:22,532 transreid.train INFO: Epoch 41 done. Time per batch: 0.463[s] Speed: 276.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:29:49,941 transreid.train INFO: Epoch[42] Iteration[50/93] Loss: 2.425 (reid 0.643, kd 1.782), Acc: 0.917, Grad: 25.29, Base Lr: 2.24e-04 | soft_kl 1.782, top1_agreement 0.8594, teacher_acc 1
+2026-10-04 15:30:08,778 transreid.train INFO: Epoch 42 done. Time per batch: 0.472[s] Speed: 271.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:30:36,487 transreid.train INFO: Epoch[43] Iteration[50/93] Loss: 2.423 (reid 0.655, kd 1.768), Acc: 0.921, Grad: 26.50, Base Lr: 2.23e-04 | soft_kl 1.768, top1_agreement 0.9609, teacher_acc 1
+2026-10-04 15:30:55,343 transreid.train INFO: Epoch 43 done. Time per batch: 0.472[s] Speed: 271.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:31:22,470 transreid.train INFO: Epoch[44] Iteration[50/93] Loss: 2.327 (reid 0.615, kd 1.713), Acc: 0.923, Grad: 27.34, Base Lr: 2.21e-04 | soft_kl 1.713, top1_agreement 0.9531, teacher_acc 1
+2026-10-04 15:31:40,871 transreid.train INFO: Epoch 44 done. Time per batch: 0.466[s] Speed: 274.5[samples/s] Peak mem: 27.7GB
+2026-10-04 15:32:08,149 transreid.train INFO: Epoch[45] Iteration[50/93] Loss: 2.267 (reid 0.593, kd 1.674), Acc: 0.925, Grad: 27.13, Base Lr: 2.20e-04 | soft_kl 1.674, top1_agreement 0.9219, teacher_acc 1
+2026-10-04 15:32:26,503 transreid.train INFO: Epoch 45 done. Time per batch: 0.464[s] Speed: 275.7[samples/s] Peak mem: 27.7GB
+2026-10-04 15:32:54,112 transreid.train INFO: Epoch[46] Iteration[50/93] Loss: 2.083 (reid 0.498, kd 1.585), Acc: 0.931, Grad: 22.31, Base Lr: 2.19e-04 | soft_kl 1.585, top1_agreement 0.9219, teacher_acc 1
+2026-10-04 15:33:12,474 transreid.train INFO: Epoch 46 done. Time per batch: 0.466[s] Speed: 274.6[samples/s] Peak mem: 27.7GB
+2026-10-04 15:33:40,285 transreid.train INFO: Epoch[47] Iteration[50/93] Loss: 2.080 (reid 0.529, kd 1.550), Acc: 0.932, Grad: 22.98, Base Lr: 2.18e-04 | soft_kl 1.55, top1_agreement 0.9609, teacher_acc 1
+2026-10-04 15:33:58,995 transreid.train INFO: Epoch 47 done. Time per batch: 0.470[s] Speed: 272.1[samples/s] Peak mem: 27.7GB
+2026-10-04 15:34:26,154 transreid.train INFO: Epoch[48] Iteration[50/93] Loss: 2.063 (reid 0.516, kd 1.547), Acc: 0.936, Grad: 21.77, Base Lr: 2.16e-04 | soft_kl 1.547, top1_agreement 0.9375, teacher_acc 1
+2026-10-04 15:34:44,445 transreid.train INFO: Epoch 48 done. Time per batch: 0.465[s] Speed: 275.1[samples/s] Peak mem: 27.7GB
+2026-10-04 15:35:11,547 transreid.train INFO: Epoch[49] Iteration[50/93] Loss: 1.991 (reid 0.476, kd 1.515), Acc: 0.935, Grad: 22.54, Base Lr: 2.15e-04 | soft_kl 1.515, top1_agreement 0.9453, teacher_acc 1
+2026-10-04 15:35:29,851 transreid.train INFO: Epoch 49 done. Time per batch: 0.465[s] Speed: 275.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:35:57,357 transreid.train INFO: Epoch[50] Iteration[50/93] Loss: 1.946 (reid 0.486, kd 1.461), Acc: 0.938, Grad: 22.91, Base Lr: 2.13e-04 | soft_kl 1.461, top1_agreement 0.9453, teacher_acc 1
+2026-10-04 15:36:15,651 transreid.train INFO: Epoch 50 done. Time per batch: 0.465[s] Speed: 275.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:36:52,633 transreid.train INFO: Validation Results - Epoch: 50
+2026-10-04 15:36:52,633 transreid.train INFO: mAP: 33.8%
+2026-10-04 15:36:52,633 transreid.train INFO: CMC curve, Rank-1  :54.3%
+2026-10-04 15:36:52,634 transreid.train INFO: CMC curve, Rank-5  :75.8%
+2026-10-04 15:36:52,634 transreid.train INFO: CMC curve, Rank-10 :83.6%
+2026-10-04 15:37:19,631 transreid.train INFO: Epoch[51] Iteration[50/93] Loss: 1.925 (reid 0.462, kd 1.463), Acc: 0.936, Grad: 25.00, Base Lr: 2.12e-04 | soft_kl 1.463, top1_agreement 0.9531, teacher_acc 1
+2026-10-04 15:37:38,398 transreid.train INFO: Epoch 51 done. Time per batch: 0.472[s] Speed: 271.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:38:05,578 transreid.train INFO: Epoch[52] Iteration[50/93] Loss: 1.841 (reid 0.437, kd 1.404), Acc: 0.940, Grad: 22.46, Base Lr: 2.11e-04 | soft_kl 1.404, top1_agreement 0.9531, teacher_acc 1
+2026-10-04 15:38:24,376 transreid.train INFO: Epoch 52 done. Time per batch: 0.471[s] Speed: 271.8[samples/s] Peak mem: 27.7GB
+2026-10-04 15:38:51,598 transreid.train INFO: Epoch[53] Iteration[50/93] Loss: 1.840 (reid 0.428, kd 1.412), Acc: 0.943, Grad: 24.12, Base Lr: 2.09e-04 | soft_kl 1.412, top1_agreement 0.9531, teacher_acc 1
+2026-10-04 15:39:10,439 transreid.train INFO: Epoch 53 done. Time per batch: 0.472[s] Speed: 271.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:39:37,659 transreid.train INFO: Epoch[54] Iteration[50/93] Loss: 1.793 (reid 0.417, kd 1.376), Acc: 0.943, Grad: 21.00, Base Lr: 2.08e-04 | soft_kl 1.376, top1_agreement 0.9297, teacher_acc 1
+2026-10-04 15:39:55,995 transreid.train INFO: Epoch 54 done. Time per batch: 0.467[s] Speed: 274.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:40:23,372 transreid.train INFO: Epoch[55] Iteration[50/93] Loss: 1.714 (reid 0.380, kd 1.334), Acc: 0.948, Grad: 22.69, Base Lr: 2.06e-04 | soft_kl 1.334, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 15:40:41,801 transreid.train INFO: Epoch 55 done. Time per batch: 0.468[s] Speed: 273.7[samples/s] Peak mem: 27.7GB
+2026-10-04 15:41:09,085 transreid.train INFO: Epoch[56] Iteration[50/93] Loss: 1.663 (reid 0.354, kd 1.310), Acc: 0.949, Grad: 21.15, Base Lr: 2.05e-04 | soft_kl 1.31, top1_agreement 0.9453, teacher_acc 0.9922
+2026-10-04 15:41:27,423 transreid.train INFO: Epoch 56 done. Time per batch: 0.466[s] Speed: 274.8[samples/s] Peak mem: 27.7GB
+2026-10-04 15:41:54,885 transreid.train INFO: Epoch[57] Iteration[50/93] Loss: 1.610 (reid 0.340, kd 1.270), Acc: 0.952, Grad: 20.58, Base Lr: 2.03e-04 | soft_kl 1.27, top1_agreement 0.9531, teacher_acc 1
+2026-10-04 15:42:13,696 transreid.train INFO: Epoch 57 done. Time per batch: 0.472[s] Speed: 271.4[samples/s] Peak mem: 27.7GB
+2026-10-04 15:42:41,253 transreid.train INFO: Epoch[58] Iteration[50/93] Loss: 1.623 (reid 0.351, kd 1.272), Acc: 0.953, Grad: 21.25, Base Lr: 2.02e-04 | soft_kl 1.272, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 15:43:00,082 transreid.train INFO: Epoch 58 done. Time per batch: 0.474[s] Speed: 270.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:43:27,674 transreid.train INFO: Epoch[59] Iteration[50/93] Loss: 1.568 (reid 0.319, kd 1.249), Acc: 0.954, Grad: 18.86, Base Lr: 2.00e-04 | soft_kl 1.249, top1_agreement 0.9531, teacher_acc 1
+2026-10-04 15:43:46,041 transreid.train INFO: Epoch 59 done. Time per batch: 0.465[s] Speed: 275.1[samples/s] Peak mem: 27.7GB
+2026-10-04 15:44:13,333 transreid.train INFO: Epoch[60] Iteration[50/93] Loss: 1.523 (reid 0.307, kd 1.216), Acc: 0.955, Grad: 21.13, Base Lr: 1.99e-04 | soft_kl 1.216, top1_agreement 0.9531, teacher_acc 1
+2026-10-04 15:44:31,660 transreid.train INFO: Epoch 60 done. Time per batch: 0.467[s] Speed: 274.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:45:08,247 transreid.train INFO: Validation Results - Epoch: 60
+2026-10-04 15:45:08,247 transreid.train INFO: mAP: 35.3%
+2026-10-04 15:45:08,248 transreid.train INFO: CMC curve, Rank-1  :56.9%
+2026-10-04 15:45:08,248 transreid.train INFO: CMC curve, Rank-5  :78.3%
+2026-10-04 15:45:08,248 transreid.train INFO: CMC curve, Rank-10 :84.9%
+2026-10-04 15:45:35,136 transreid.train INFO: Epoch[61] Iteration[50/93] Loss: 1.519 (reid 0.324, kd 1.195), Acc: 0.955, Grad: 19.74, Base Lr: 1.97e-04 | soft_kl 1.195, top1_agreement 0.9766, teacher_acc 0.9922
+2026-10-04 15:45:53,432 transreid.train INFO: Epoch 61 done. Time per batch: 0.466[s] Speed: 274.8[samples/s] Peak mem: 27.7GB
+2026-10-04 15:46:20,715 transreid.train INFO: Epoch[62] Iteration[50/93] Loss: 1.491 (reid 0.306, kd 1.185), Acc: 0.955, Grad: 18.70, Base Lr: 1.95e-04 | soft_kl 1.185, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 15:46:38,998 transreid.train INFO: Epoch 62 done. Time per batch: 0.465[s] Speed: 275.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:47:06,860 transreid.train INFO: Epoch[63] Iteration[50/93] Loss: 1.523 (reid 0.350, kd 1.173), Acc: 0.951, Grad: 21.34, Base Lr: 1.94e-04 | soft_kl 1.173, top1_agreement 0.9297, teacher_acc 1
+2026-10-04 15:47:25,234 transreid.train INFO: Epoch 63 done. Time per batch: 0.466[s] Speed: 274.7[samples/s] Peak mem: 27.7GB
+2026-10-04 15:47:52,865 transreid.train INFO: Epoch[64] Iteration[50/93] Loss: 1.474 (reid 0.327, kd 1.147), Acc: 0.956, Grad: 20.54, Base Lr: 1.92e-04 | soft_kl 1.147, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 15:48:11,210 transreid.train INFO: Epoch 64 done. Time per batch: 0.467[s] Speed: 274.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:48:38,383 transreid.train INFO: Epoch[65] Iteration[50/93] Loss: 1.382 (reid 0.272, kd 1.110), Acc: 0.960, Grad: 19.46, Base Lr: 1.90e-04 | soft_kl 1.11, top1_agreement 0.9453, teacher_acc 1
+2026-10-04 15:48:56,728 transreid.train INFO: Epoch 65 done. Time per batch: 0.466[s] Speed: 274.4[samples/s] Peak mem: 27.7GB
+2026-10-04 15:49:24,012 transreid.train INFO: Epoch[66] Iteration[50/93] Loss: 1.360 (reid 0.256, kd 1.104), Acc: 0.965, Grad: 18.89, Base Lr: 1.89e-04 | soft_kl 1.104, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 15:49:42,393 transreid.train INFO: Epoch 66 done. Time per batch: 0.467[s] Speed: 274.0[samples/s] Peak mem: 27.7GB
+2026-10-04 15:50:10,088 transreid.train INFO: Epoch[67] Iteration[50/93] Loss: 1.353 (reid 0.267, kd 1.087), Acc: 0.961, Grad: 18.87, Base Lr: 1.87e-04 | soft_kl 1.087, top1_agreement 0.9609, teacher_acc 0.9922
+2026-10-04 15:50:28,918 transreid.train INFO: Epoch 67 done. Time per batch: 0.471[s] Speed: 271.9[samples/s] Peak mem: 27.7GB
+2026-10-04 15:50:56,736 transreid.train INFO: Epoch[68] Iteration[50/93] Loss: 1.342 (reid 0.268, kd 1.074), Acc: 0.958, Grad: 17.52, Base Lr: 1.85e-04 | soft_kl 1.074, top1_agreement 0.9531, teacher_acc 0.9922
+2026-10-04 15:51:15,631 transreid.train INFO: Epoch 68 done. Time per batch: 0.473[s] Speed: 270.3[samples/s] Peak mem: 27.7GB
+2026-10-04 15:51:42,838 transreid.train INFO: Epoch[69] Iteration[50/93] Loss: 1.337 (reid 0.271, kd 1.066), Acc: 0.960, Grad: 17.71, Base Lr: 1.84e-04 | soft_kl 1.066, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 15:52:01,679 transreid.train INFO: Epoch 69 done. Time per batch: 0.471[s] Speed: 271.5[samples/s] Peak mem: 27.7GB
+2026-10-04 15:52:28,963 transreid.train INFO: Epoch[70] Iteration[50/93] Loss: 1.273 (reid 0.226, kd 1.047), Acc: 0.965, Grad: 18.26, Base Lr: 1.82e-04 | soft_kl 1.047, top1_agreement 0.9766, teacher_acc 1
+2026-10-04 15:52:47,829 transreid.train INFO: Epoch 70 done. Time per batch: 0.473[s] Speed: 270.8[samples/s] Peak mem: 27.7GB
+2026-10-04 15:53:25,100 transreid.train INFO: Validation Results - Epoch: 70
+2026-10-04 15:53:25,101 transreid.train INFO: mAP: 33.3%
+2026-10-04 15:53:25,101 transreid.train INFO: CMC curve, Rank-1  :53.2%
+2026-10-04 15:53:25,102 transreid.train INFO: CMC curve, Rank-5  :74.8%
+2026-10-04 15:53:25,102 transreid.train INFO: CMC curve, Rank-10 :82.2%
+2026-10-04 15:53:52,098 transreid.train INFO: Epoch[71] Iteration[50/93] Loss: 1.225 (reid 0.214, kd 1.011), Acc: 0.966, Grad: 16.13, Base Lr: 1.80e-04 | soft_kl 1.011, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 15:54:10,924 transreid.train INFO: Epoch 71 done. Time per batch: 0.472[s] Speed: 271.0[samples/s] Peak mem: 27.7GB
+2026-10-04 15:54:38,543 transreid.train INFO: Epoch[72] Iteration[50/93] Loss: 1.251 (reid 0.232, kd 1.020), Acc: 0.968, Grad: 18.11, Base Lr: 1.78e-04 | soft_kl 1.02, top1_agreement 0.9219, teacher_acc 1
+2026-10-04 15:54:56,917 transreid.train INFO: Epoch 72 done. Time per batch: 0.466[s] Speed: 274.9[samples/s] Peak mem: 27.7GB
+2026-10-04 15:55:24,153 transreid.train INFO: Epoch[73] Iteration[50/93] Loss: 1.290 (reid 0.249, kd 1.041), Acc: 0.963, Grad: 18.30, Base Lr: 1.77e-04 | soft_kl 1.041, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 15:55:42,519 transreid.train INFO: Epoch 73 done. Time per batch: 0.467[s] Speed: 274.1[samples/s] Peak mem: 27.7GB
+2026-10-04 15:56:09,732 transreid.train INFO: Epoch[74] Iteration[50/93] Loss: 1.214 (reid 0.223, kd 0.991), Acc: 0.968, Grad: 16.36, Base Lr: 1.75e-04 | soft_kl 0.9906, top1_agreement 0.9766, teacher_acc 1
+2026-10-04 15:56:28,538 transreid.train INFO: Epoch 74 done. Time per batch: 0.471[s] Speed: 271.5[samples/s] Peak mem: 27.7GB
+2026-10-04 15:56:55,926 transreid.train INFO: Epoch[75] Iteration[50/93] Loss: 1.195 (reid 0.216, kd 0.980), Acc: 0.965, Grad: 17.58, Base Lr: 1.73e-04 | soft_kl 0.9798, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 15:57:14,289 transreid.train INFO: Epoch 75 done. Time per batch: 0.467[s] Speed: 274.2[samples/s] Peak mem: 27.7GB
+2026-10-04 15:57:41,462 transreid.train INFO: Epoch[76] Iteration[50/93] Loss: 1.153 (reid 0.188, kd 0.965), Acc: 0.969, Grad: 16.88, Base Lr: 1.71e-04 | soft_kl 0.9652, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 15:58:00,227 transreid.train INFO: Epoch 76 done. Time per batch: 0.471[s] Speed: 272.0[samples/s] Peak mem: 27.7GB
+2026-10-04 15:58:27,465 transreid.train INFO: Epoch[77] Iteration[50/93] Loss: 1.145 (reid 0.194, kd 0.950), Acc: 0.967, Grad: 16.45, Base Lr: 1.69e-04 | soft_kl 0.9502, top1_agreement 0.9766, teacher_acc 1
+2026-10-04 15:58:46,312 transreid.train INFO: Epoch 77 done. Time per batch: 0.471[s] Speed: 271.6[samples/s] Peak mem: 27.7GB
+2026-10-04 15:59:13,662 transreid.train INFO: Epoch[78] Iteration[50/93] Loss: 1.189 (reid 0.231, kd 0.958), Acc: 0.966, Grad: 16.27, Base Lr: 1.68e-04 | soft_kl 0.958, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 15:59:32,473 transreid.train INFO: Epoch 78 done. Time per batch: 0.472[s] Speed: 271.4[samples/s] Peak mem: 27.7GB
+2026-10-04 15:59:59,691 transreid.train INFO: Epoch[79] Iteration[50/93] Loss: 1.132 (reid 0.194, kd 0.938), Acc: 0.966, Grad: 17.26, Base Lr: 1.66e-04 | soft_kl 0.9383, top1_agreement 0.9922, teacher_acc 0.9922
+2026-10-04 16:00:18,053 transreid.train INFO: Epoch 79 done. Time per batch: 0.467[s] Speed: 274.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:00:45,244 transreid.train INFO: Epoch[80] Iteration[50/93] Loss: 1.107 (reid 0.178, kd 0.929), Acc: 0.972, Grad: 15.09, Base Lr: 1.64e-04 | soft_kl 0.9286, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:01:03,567 transreid.train INFO: Epoch 80 done. Time per batch: 0.467[s] Speed: 274.4[samples/s] Peak mem: 27.7GB
+2026-10-04 16:01:40,175 transreid.train INFO: Validation Results - Epoch: 80
+2026-10-04 16:01:40,176 transreid.train INFO: mAP: 32.4%
+2026-10-04 16:01:40,176 transreid.train INFO: CMC curve, Rank-1  :53.7%
+2026-10-04 16:01:40,177 transreid.train INFO: CMC curve, Rank-5  :73.9%
+2026-10-04 16:01:40,177 transreid.train INFO: CMC curve, Rank-10 :81.5%
+2026-10-04 16:02:07,137 transreid.train INFO: Epoch[81] Iteration[50/93] Loss: 1.123 (reid 0.203, kd 0.920), Acc: 0.970, Grad: 18.08, Base Lr: 1.62e-04 | soft_kl 0.9202, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 16:02:25,494 transreid.train INFO: Epoch 81 done. Time per batch: 0.467[s] Speed: 274.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:02:52,820 transreid.train INFO: Epoch[82] Iteration[50/93] Loss: 1.046 (reid 0.166, kd 0.879), Acc: 0.974, Grad: 14.32, Base Lr: 1.60e-04 | soft_kl 0.8794, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:03:11,155 transreid.train INFO: Epoch 82 done. Time per batch: 0.466[s] Speed: 274.5[samples/s] Peak mem: 27.7GB
+2026-10-04 16:03:38,434 transreid.train INFO: Epoch[83] Iteration[50/93] Loss: 1.070 (reid 0.187, kd 0.883), Acc: 0.969, Grad: 15.44, Base Lr: 1.58e-04 | soft_kl 0.8831, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:03:56,855 transreid.train INFO: Epoch 83 done. Time per batch: 0.468[s] Speed: 273.8[samples/s] Peak mem: 27.7GB
+2026-10-04 16:04:23,976 transreid.train INFO: Epoch[84] Iteration[50/93] Loss: 1.028 (reid 0.158, kd 0.870), Acc: 0.976, Grad: 15.31, Base Lr: 1.56e-04 | soft_kl 0.87, top1_agreement 0.9609, teacher_acc 1
+2026-10-04 16:04:42,298 transreid.train INFO: Epoch 84 done. Time per batch: 0.465[s] Speed: 275.4[samples/s] Peak mem: 27.7GB
+2026-10-04 16:05:09,954 transreid.train INFO: Epoch[85] Iteration[50/93] Loss: 1.079 (reid 0.197, kd 0.882), Acc: 0.971, Grad: 15.87, Base Lr: 1.54e-04 | soft_kl 0.8822, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:05:28,326 transreid.train INFO: Epoch 85 done. Time per batch: 0.468[s] Speed: 273.8[samples/s] Peak mem: 27.7GB
+2026-10-04 16:05:55,671 transreid.train INFO: Epoch[86] Iteration[50/93] Loss: 1.055 (reid 0.195, kd 0.860), Acc: 0.973, Grad: 15.80, Base Lr: 1.52e-04 | soft_kl 0.86, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:06:14,010 transreid.train INFO: Epoch 86 done. Time per batch: 0.466[s] Speed: 274.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:06:41,671 transreid.train INFO: Epoch[87] Iteration[50/93] Loss: 1.023 (reid 0.171, kd 0.852), Acc: 0.974, Grad: 15.45, Base Lr: 1.51e-04 | soft_kl 0.8517, top1_agreement 0.9766, teacher_acc 1
+2026-10-04 16:07:00,452 transreid.train INFO: Epoch 87 done. Time per batch: 0.471[s] Speed: 271.5[samples/s] Peak mem: 27.7GB
+2026-10-04 16:07:27,902 transreid.train INFO: Epoch[88] Iteration[50/93] Loss: 1.056 (reid 0.191, kd 0.865), Acc: 0.971, Grad: 15.53, Base Lr: 1.49e-04 | soft_kl 0.8649, top1_agreement 0.9609, teacher_acc 1
+2026-10-04 16:07:46,254 transreid.train INFO: Epoch 88 done. Time per batch: 0.467[s] Speed: 273.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:08:13,453 transreid.train INFO: Epoch[89] Iteration[50/93] Loss: 1.043 (reid 0.194, kd 0.849), Acc: 0.971, Grad: 15.03, Base Lr: 1.47e-04 | soft_kl 0.8493, top1_agreement 0.9609, teacher_acc 1
+2026-10-04 16:08:32,246 transreid.train INFO: Epoch 89 done. Time per batch: 0.472[s] Speed: 271.5[samples/s] Peak mem: 27.7GB
+2026-10-04 16:08:59,770 transreid.train INFO: Epoch[90] Iteration[50/93] Loss: 0.931 (reid 0.135, kd 0.796), Acc: 0.981, Grad: 12.17, Base Lr: 1.45e-04 | soft_kl 0.7958, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:09:18,091 transreid.train INFO: Epoch 90 done. Time per batch: 0.467[s] Speed: 273.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:09:54,558 transreid.train INFO: Validation Results - Epoch: 90
+2026-10-04 16:09:54,559 transreid.train INFO: mAP: 33.4%
+2026-10-04 16:09:54,560 transreid.train INFO: CMC curve, Rank-1  :54.4%
+2026-10-04 16:09:54,560 transreid.train INFO: CMC curve, Rank-5  :74.9%
+2026-10-04 16:09:54,560 transreid.train INFO: CMC curve, Rank-10 :82.3%
+2026-10-04 16:10:21,754 transreid.train INFO: Epoch[91] Iteration[50/93] Loss: 0.952 (reid 0.147, kd 0.806), Acc: 0.977, Grad: 14.05, Base Lr: 1.43e-04 | soft_kl 0.8056, top1_agreement 0.9766, teacher_acc 1
+2026-10-04 16:10:40,107 transreid.train INFO: Epoch 91 done. Time per batch: 0.466[s] Speed: 274.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:11:07,363 transreid.train INFO: Epoch[92] Iteration[50/93] Loss: 0.926 (reid 0.140, kd 0.786), Acc: 0.977, Grad: 12.56, Base Lr: 1.41e-04 | soft_kl 0.7859, top1_agreement 0.9531, teacher_acc 0.9922
+2026-10-04 16:11:26,175 transreid.train INFO: Epoch 92 done. Time per batch: 0.470[s] Speed: 272.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:11:53,913 transreid.train INFO: Epoch[93] Iteration[50/93] Loss: 0.968 (reid 0.173, kd 0.796), Acc: 0.976, Grad: 14.20, Base Lr: 1.39e-04 | soft_kl 0.7959, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:12:12,847 transreid.train INFO: Epoch 93 done. Time per batch: 0.473[s] Speed: 270.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:12:40,742 transreid.train INFO: Epoch[94] Iteration[50/93] Loss: 0.937 (reid 0.143, kd 0.793), Acc: 0.977, Grad: 14.01, Base Lr: 1.37e-04 | soft_kl 0.7934, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:12:59,066 transreid.train INFO: Epoch 94 done. Time per batch: 0.468[s] Speed: 273.8[samples/s] Peak mem: 27.7GB
+2026-10-04 16:13:26,495 transreid.train INFO: Epoch[95] Iteration[50/93] Loss: 0.907 (reid 0.132, kd 0.775), Acc: 0.980, Grad: 12.12, Base Lr: 1.35e-04 | soft_kl 0.7747, top1_agreement 1, teacher_acc 1
+2026-10-04 16:13:44,837 transreid.train INFO: Epoch 95 done. Time per batch: 0.466[s] Speed: 274.4[samples/s] Peak mem: 27.7GB
+2026-10-04 16:14:12,011 transreid.train INFO: Epoch[96] Iteration[50/93] Loss: 0.927 (reid 0.148, kd 0.779), Acc: 0.976, Grad: 12.97, Base Lr: 1.33e-04 | soft_kl 0.7791, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:14:30,810 transreid.train INFO: Epoch 96 done. Time per batch: 0.470[s] Speed: 272.2[samples/s] Peak mem: 27.7GB
+2026-10-04 16:14:57,904 transreid.train INFO: Epoch[97] Iteration[50/93] Loss: 0.876 (reid 0.121, kd 0.755), Acc: 0.980, Grad: 13.79, Base Lr: 1.31e-04 | soft_kl 0.755, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:15:16,328 transreid.train INFO: Epoch 97 done. Time per batch: 0.467[s] Speed: 274.4[samples/s] Peak mem: 27.7GB
+2026-10-04 16:15:43,350 transreid.train INFO: Epoch[98] Iteration[50/93] Loss: 0.840 (reid 0.098, kd 0.742), Acc: 0.982, Grad: 11.17, Base Lr: 1.29e-04 | soft_kl 0.7424, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:16:01,715 transreid.train INFO: Epoch 98 done. Time per batch: 0.465[s] Speed: 275.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:16:29,269 transreid.train INFO: Epoch[99] Iteration[50/93] Loss: 0.835 (reid 0.100, kd 0.735), Acc: 0.982, Grad: 11.52, Base Lr: 1.27e-04 | soft_kl 0.7346, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:16:47,598 transreid.train INFO: Epoch 99 done. Time per batch: 0.465[s] Speed: 275.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:17:15,362 transreid.train INFO: Epoch[100] Iteration[50/93] Loss: 0.832 (reid 0.102, kd 0.730), Acc: 0.982, Grad: 11.80, Base Lr: 1.25e-04 | soft_kl 0.7302, top1_agreement 0.9766, teacher_acc 1
+2026-10-04 16:17:33,749 transreid.train INFO: Epoch 100 done. Time per batch: 0.469[s] Speed: 273.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:18:10,270 transreid.train INFO: Validation Results - Epoch: 100
+2026-10-04 16:18:10,271 transreid.train INFO: mAP: 33.2%
+2026-10-04 16:18:10,272 transreid.train INFO: CMC curve, Rank-1  :53.6%
+2026-10-04 16:18:10,272 transreid.train INFO: CMC curve, Rank-5  :74.7%
+2026-10-04 16:18:10,272 transreid.train INFO: CMC curve, Rank-10 :82.3%
+2026-10-04 16:18:37,237 transreid.train INFO: Epoch[101] Iteration[50/93] Loss: 0.836 (reid 0.107, kd 0.729), Acc: 0.982, Grad: 12.40, Base Lr: 1.23e-04 | soft_kl 0.7289, top1_agreement 1, teacher_acc 1
+2026-10-04 16:18:55,595 transreid.train INFO: Epoch 101 done. Time per batch: 0.467[s] Speed: 274.0[samples/s] Peak mem: 27.7GB
+2026-10-04 16:19:23,152 transreid.train INFO: Epoch[102] Iteration[50/93] Loss: 0.834 (reid 0.110, kd 0.724), Acc: 0.984, Grad: 11.47, Base Lr: 1.21e-04 | soft_kl 0.7242, top1_agreement 0.9766, teacher_acc 1
+2026-10-04 16:19:41,601 transreid.train INFO: Epoch 102 done. Time per batch: 0.467[s] Speed: 273.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:20:08,917 transreid.train INFO: Epoch[103] Iteration[50/93] Loss: 0.826 (reid 0.112, kd 0.714), Acc: 0.984, Grad: 11.74, Base Lr: 1.19e-04 | soft_kl 0.7137, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:20:27,346 transreid.train INFO: Epoch 103 done. Time per batch: 0.468[s] Speed: 273.8[samples/s] Peak mem: 27.7GB
+2026-10-04 16:20:54,429 transreid.train INFO: Epoch[104] Iteration[50/93] Loss: 0.810 (reid 0.099, kd 0.711), Acc: 0.983, Grad: 11.02, Base Lr: 1.17e-04 | soft_kl 0.7107, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:21:12,803 transreid.train INFO: Epoch 104 done. Time per batch: 0.466[s] Speed: 274.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:21:39,987 transreid.train INFO: Epoch[105] Iteration[50/93] Loss: 0.802 (reid 0.106, kd 0.696), Acc: 0.983, Grad: 12.42, Base Lr: 1.15e-04 | soft_kl 0.6962, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:21:58,338 transreid.train INFO: Epoch 105 done. Time per batch: 0.464[s] Speed: 276.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:22:25,482 transreid.train INFO: Epoch[106] Iteration[50/93] Loss: 0.775 (reid 0.087, kd 0.688), Acc: 0.987, Grad: 9.61, Base Lr: 1.14e-04 | soft_kl 0.6883, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:22:43,866 transreid.train INFO: Epoch 106 done. Time per batch: 0.466[s] Speed: 274.5[samples/s] Peak mem: 27.7GB
+2026-10-04 16:23:11,320 transreid.train INFO: Epoch[107] Iteration[50/93] Loss: 0.783 (reid 0.104, kd 0.678), Acc: 0.984, Grad: 11.47, Base Lr: 1.12e-04 | soft_kl 0.6784, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:23:29,674 transreid.train INFO: Epoch 107 done. Time per batch: 0.465[s] Speed: 275.2[samples/s] Peak mem: 27.7GB
+2026-10-04 16:23:57,061 transreid.train INFO: Epoch[108] Iteration[50/93] Loss: 0.789 (reid 0.103, kd 0.686), Acc: 0.982, Grad: 12.98, Base Lr: 1.10e-04 | soft_kl 0.6864, top1_agreement 1, teacher_acc 1
+2026-10-04 16:24:15,886 transreid.train INFO: Epoch 108 done. Time per batch: 0.472[s] Speed: 271.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:24:43,275 transreid.train INFO: Epoch[109] Iteration[50/93] Loss: 0.752 (reid 0.089, kd 0.664), Acc: 0.984, Grad: 10.56, Base Lr: 1.08e-04 | soft_kl 0.6635, top1_agreement 0.9609, teacher_acc 1
+2026-10-04 16:25:01,680 transreid.train INFO: Epoch 109 done. Time per batch: 0.468[s] Speed: 273.4[samples/s] Peak mem: 27.7GB
+2026-10-04 16:25:28,681 transreid.train INFO: Epoch[110] Iteration[50/93] Loss: 0.798 (reid 0.110, kd 0.688), Acc: 0.981, Grad: 12.39, Base Lr: 1.06e-04 | soft_kl 0.6885, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:25:47,510 transreid.train INFO: Epoch 110 done. Time per batch: 0.470[s] Speed: 272.4[samples/s] Peak mem: 27.7GB
+2026-10-04 16:26:24,065 transreid.train INFO: Validation Results - Epoch: 110
+2026-10-04 16:26:24,066 transreid.train INFO: mAP: 33.4%
+2026-10-04 16:26:24,066 transreid.train INFO: CMC curve, Rank-1  :53.3%
+2026-10-04 16:26:24,066 transreid.train INFO: CMC curve, Rank-5  :75.4%
+2026-10-04 16:26:24,066 transreid.train INFO: CMC curve, Rank-10 :82.1%
+2026-10-04 16:26:50,985 transreid.train INFO: Epoch[111] Iteration[50/93] Loss: 0.722 (reid 0.076, kd 0.646), Acc: 0.988, Grad: 9.36, Base Lr: 1.04e-04 | soft_kl 0.6461, top1_agreement 1, teacher_acc 1
+2026-10-04 16:27:09,336 transreid.train INFO: Epoch 111 done. Time per batch: 0.467[s] Speed: 274.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:27:38,120 transreid.train INFO: Epoch[112] Iteration[50/93] Loss: 0.739 (reid 0.088, kd 0.651), Acc: 0.986, Grad: 10.55, Base Lr: 1.02e-04 | soft_kl 0.6505, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:27:56,470 transreid.train INFO: Epoch 112 done. Time per batch: 0.468[s] Speed: 273.7[samples/s] Peak mem: 27.7GB
+2026-10-04 16:28:24,396 transreid.train INFO: Epoch[113] Iteration[50/93] Loss: 0.734 (reid 0.087, kd 0.647), Acc: 0.988, Grad: 9.63, Base Lr: 1.00e-04 | soft_kl 0.6467, top1_agreement 1, teacher_acc 1
+2026-10-04 16:28:43,220 transreid.train INFO: Epoch 113 done. Time per batch: 0.472[s] Speed: 270.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:29:11,135 transreid.train INFO: Epoch[114] Iteration[50/93] Loss: 0.745 (reid 0.105, kd 0.640), Acc: 0.985, Grad: 10.33, Base Lr: 9.80e-05 | soft_kl 0.6403, top1_agreement 0.9844, teacher_acc 0.9922
+2026-10-04 16:29:29,537 transreid.train INFO: Epoch 114 done. Time per batch: 0.469[s] Speed: 273.2[samples/s] Peak mem: 27.7GB
+2026-10-04 16:29:57,561 transreid.train INFO: Epoch[115] Iteration[50/93] Loss: 0.699 (reid 0.061, kd 0.639), Acc: 0.987, Grad: 9.38, Base Lr: 9.61e-05 | soft_kl 0.6386, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:30:15,992 transreid.train INFO: Epoch 115 done. Time per batch: 0.470[s] Speed: 272.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:30:44,134 transreid.train INFO: Epoch[116] Iteration[50/93] Loss: 0.706 (reid 0.075, kd 0.631), Acc: 0.985, Grad: 9.12, Base Lr: 9.42e-05 | soft_kl 0.631, top1_agreement 1, teacher_acc 1
+2026-10-04 16:31:02,971 transreid.train INFO: Epoch 116 done. Time per batch: 0.474[s] Speed: 270.0[samples/s] Peak mem: 27.7GB
+2026-10-04 16:31:30,851 transreid.train INFO: Epoch[117] Iteration[50/93] Loss: 0.708 (reid 0.083, kd 0.625), Acc: 0.988, Grad: 9.98, Base Lr: 9.23e-05 | soft_kl 0.6248, top1_agreement 1, teacher_acc 1
+2026-10-04 16:31:49,216 transreid.train INFO: Epoch 117 done. Time per batch: 0.468[s] Speed: 273.5[samples/s] Peak mem: 27.7GB
+2026-10-04 16:32:17,144 transreid.train INFO: Epoch[118] Iteration[50/93] Loss: 0.670 (reid 0.059, kd 0.611), Acc: 0.991, Grad: 7.68, Base Lr: 9.04e-05 | soft_kl 0.6107, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:32:35,520 transreid.train INFO: Epoch 118 done. Time per batch: 0.469[s] Speed: 273.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:33:02,892 transreid.train INFO: Epoch[119] Iteration[50/93] Loss: 0.669 (reid 0.080, kd 0.589), Acc: 0.985, Grad: 9.31, Base Lr: 8.86e-05 | soft_kl 0.5894, top1_agreement 0.9766, teacher_acc 0.9922
+2026-10-04 16:33:21,271 transreid.train INFO: Epoch 119 done. Time per batch: 0.467[s] Speed: 274.2[samples/s] Peak mem: 27.7GB
+2026-10-04 16:33:48,898 transreid.train INFO: Epoch[120] Iteration[50/93] Loss: 0.661 (reid 0.060, kd 0.601), Acc: 0.989, Grad: 7.80, Base Lr: 8.67e-05 | soft_kl 0.6012, top1_agreement 0.9766, teacher_acc 1
+2026-10-04 16:34:07,717 transreid.train INFO: Epoch 120 done. Time per batch: 0.472[s] Speed: 270.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:34:44,398 transreid.train INFO: Validation Results - Epoch: 120
+2026-10-04 16:34:44,399 transreid.train INFO: mAP: 33.5%
+2026-10-04 16:34:44,400 transreid.train INFO: CMC curve, Rank-1  :53.6%
+2026-10-04 16:34:44,401 transreid.train INFO: CMC curve, Rank-5  :74.7%
+2026-10-04 16:34:44,401 transreid.train INFO: CMC curve, Rank-10 :82.6%
+2026-10-04 16:35:11,527 transreid.train INFO: Epoch[121] Iteration[50/93] Loss: 0.669 (reid 0.067, kd 0.602), Acc: 0.990, Grad: 8.17, Base Lr: 8.48e-05 | soft_kl 0.602, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:35:29,930 transreid.train INFO: Epoch 121 done. Time per batch: 0.469[s] Speed: 272.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:35:57,346 transreid.train INFO: Epoch[122] Iteration[50/93] Loss: 0.646 (reid 0.055, kd 0.591), Acc: 0.991, Grad: 8.95, Base Lr: 8.30e-05 | soft_kl 0.5914, top1_agreement 0.9844, teacher_acc 0.9922
+2026-10-04 16:36:15,767 transreid.train INFO: Epoch 122 done. Time per batch: 0.468[s] Speed: 273.5[samples/s] Peak mem: 27.7GB
+2026-10-04 16:36:43,411 transreid.train INFO: Epoch[123] Iteration[50/93] Loss: 0.642 (reid 0.058, kd 0.584), Acc: 0.991, Grad: 7.52, Base Lr: 8.12e-05 | soft_kl 0.5839, top1_agreement 1, teacher_acc 1
+2026-10-04 16:37:02,361 transreid.train INFO: Epoch 123 done. Time per batch: 0.476[s] Speed: 268.8[samples/s] Peak mem: 27.7GB
+2026-10-04 16:37:30,164 transreid.train INFO: Epoch[124] Iteration[50/93] Loss: 0.661 (reid 0.071, kd 0.589), Acc: 0.989, Grad: 8.56, Base Lr: 7.93e-05 | soft_kl 0.589, top1_agreement 1, teacher_acc 1
+2026-10-04 16:37:48,581 transreid.train INFO: Epoch 124 done. Time per batch: 0.470[s] Speed: 272.6[samples/s] Peak mem: 27.7GB
+2026-10-04 16:38:16,230 transreid.train INFO: Epoch[125] Iteration[50/93] Loss: 0.648 (reid 0.066, kd 0.583), Acc: 0.989, Grad: 9.17, Base Lr: 7.75e-05 | soft_kl 0.5825, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:38:34,665 transreid.train INFO: Epoch 125 done. Time per batch: 0.470[s] Speed: 272.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:39:02,285 transreid.train INFO: Epoch[126] Iteration[50/93] Loss: 0.654 (reid 0.071, kd 0.583), Acc: 0.990, Grad: 9.28, Base Lr: 7.57e-05 | soft_kl 0.5828, top1_agreement 1, teacher_acc 1
+2026-10-04 16:39:20,833 transreid.train INFO: Epoch 126 done. Time per batch: 0.471[s] Speed: 271.6[samples/s] Peak mem: 27.7GB
+2026-10-04 16:39:48,816 transreid.train INFO: Epoch[127] Iteration[50/93] Loss: 0.606 (reid 0.045, kd 0.561), Acc: 0.993, Grad: 6.68, Base Lr: 7.39e-05 | soft_kl 0.5614, top1_agreement 1, teacher_acc 1
+2026-10-04 16:40:07,671 transreid.train INFO: Epoch 127 done. Time per batch: 0.476[s] Speed: 269.0[samples/s] Peak mem: 27.7GB
+2026-10-04 16:40:35,302 transreid.train INFO: Epoch[128] Iteration[50/93] Loss: 0.593 (reid 0.043, kd 0.550), Acc: 0.993, Grad: 7.13, Base Lr: 7.21e-05 | soft_kl 0.5498, top1_agreement 0.9766, teacher_acc 0.9922
+2026-10-04 16:40:54,231 transreid.train INFO: Epoch 128 done. Time per batch: 0.475[s] Speed: 269.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:41:21,535 transreid.train INFO: Epoch[129] Iteration[50/93] Loss: 0.620 (reid 0.053, kd 0.567), Acc: 0.991, Grad: 7.18, Base Lr: 7.04e-05 | soft_kl 0.5675, top1_agreement 0.9922, teacher_acc 0.9922
+2026-10-04 16:41:39,952 transreid.train INFO: Epoch 129 done. Time per batch: 0.466[s] Speed: 274.7[samples/s] Peak mem: 27.7GB
+2026-10-04 16:42:07,607 transreid.train INFO: Epoch[130] Iteration[50/93] Loss: 0.601 (reid 0.048, kd 0.553), Acc: 0.993, Grad: 6.52, Base Lr: 6.86e-05 | soft_kl 0.5534, top1_agreement 0.9688, teacher_acc 1
+2026-10-04 16:42:26,203 transreid.train INFO: Epoch 130 done. Time per batch: 0.473[s] Speed: 270.8[samples/s] Peak mem: 27.7GB
+2026-10-04 16:43:02,934 transreid.train INFO: Validation Results - Epoch: 130
+2026-10-04 16:43:02,934 transreid.train INFO: mAP: 34.4%
+2026-10-04 16:43:02,935 transreid.train INFO: CMC curve, Rank-1  :54.6%
+2026-10-04 16:43:02,935 transreid.train INFO: CMC curve, Rank-5  :74.9%
+2026-10-04 16:43:02,935 transreid.train INFO: CMC curve, Rank-10 :83.0%
+2026-10-04 16:43:29,969 transreid.train INFO: Epoch[131] Iteration[50/93] Loss: 0.571 (reid 0.038, kd 0.533), Acc: 0.996, Grad: 6.07, Base Lr: 6.69e-05 | soft_kl 0.533, top1_agreement 1, teacher_acc 1
+2026-10-04 16:43:48,336 transreid.train INFO: Epoch 131 done. Time per batch: 0.468[s] Speed: 273.6[samples/s] Peak mem: 27.7GB
+2026-10-04 16:44:15,743 transreid.train INFO: Epoch[132] Iteration[50/93] Loss: 0.574 (reid 0.035, kd 0.539), Acc: 0.995, Grad: 6.01, Base Lr: 6.52e-05 | soft_kl 0.5386, top1_agreement 1, teacher_acc 1
+2026-10-04 16:44:34,281 transreid.train INFO: Epoch 132 done. Time per batch: 0.469[s] Speed: 272.9[samples/s] Peak mem: 27.7GB
+2026-10-04 16:45:02,074 transreid.train INFO: Epoch[133] Iteration[50/93] Loss: 0.573 (reid 0.037, kd 0.535), Acc: 0.994, Grad: 6.55, Base Lr: 6.34e-05 | soft_kl 0.5352, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:45:20,974 transreid.train INFO: Epoch 133 done. Time per batch: 0.475[s] Speed: 269.2[samples/s] Peak mem: 27.7GB
+2026-10-04 16:45:48,641 transreid.train INFO: Epoch[134] Iteration[50/93] Loss: 0.589 (reid 0.051, kd 0.538), Acc: 0.993, Grad: 6.74, Base Lr: 6.17e-05 | soft_kl 0.5381, top1_agreement 1, teacher_acc 0.9922
+2026-10-04 16:46:07,531 transreid.train INFO: Epoch 134 done. Time per batch: 0.475[s] Speed: 269.2[samples/s] Peak mem: 27.7GB
+2026-10-04 16:46:35,012 transreid.train INFO: Epoch[135] Iteration[50/93] Loss: 0.564 (reid 0.034, kd 0.530), Acc: 0.995, Grad: 6.79, Base Lr: 6.01e-05 | soft_kl 0.5305, top1_agreement 0.9844, teacher_acc 0.9922
+2026-10-04 16:46:53,916 transreid.train INFO: Epoch 135 done. Time per batch: 0.474[s] Speed: 270.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:47:21,393 transreid.train INFO: Epoch[136] Iteration[50/93] Loss: 0.569 (reid 0.041, kd 0.529), Acc: 0.993, Grad: 5.73, Base Lr: 5.84e-05 | soft_kl 0.5288, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:47:39,773 transreid.train INFO: Epoch 136 done. Time per batch: 0.468[s] Speed: 273.6[samples/s] Peak mem: 27.7GB
+2026-10-04 16:48:07,337 transreid.train INFO: Epoch[137] Iteration[50/93] Loss: 0.553 (reid 0.034, kd 0.519), Acc: 0.994, Grad: 5.34, Base Lr: 5.68e-05 | soft_kl 0.5185, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:48:26,221 transreid.train INFO: Epoch 137 done. Time per batch: 0.474[s] Speed: 270.2[samples/s] Peak mem: 27.7GB
+2026-10-04 16:48:53,631 transreid.train INFO: Epoch[138] Iteration[50/93] Loss: 0.547 (reid 0.038, kd 0.509), Acc: 0.995, Grad: 5.49, Base Lr: 5.51e-05 | soft_kl 0.5086, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:49:12,077 transreid.train INFO: Epoch 138 done. Time per batch: 0.468[s] Speed: 273.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:49:39,564 transreid.train INFO: Epoch[139] Iteration[50/93] Loss: 0.556 (reid 0.040, kd 0.516), Acc: 0.994, Grad: 6.03, Base Lr: 5.35e-05 | soft_kl 0.5157, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 16:49:57,989 transreid.train INFO: Epoch 139 done. Time per batch: 0.469[s] Speed: 273.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:50:25,310 transreid.train INFO: Epoch[140] Iteration[50/93] Loss: 0.564 (reid 0.038, kd 0.526), Acc: 0.994, Grad: 5.80, Base Lr: 5.19e-05 | soft_kl 0.5257, top1_agreement 0.9766, teacher_acc 0.9922
+2026-10-04 16:50:44,161 transreid.train INFO: Epoch 140 done. Time per batch: 0.472[s] Speed: 271.4[samples/s] Peak mem: 27.7GB
+2026-10-04 16:51:20,776 transreid.train INFO: Validation Results - Epoch: 140
+2026-10-04 16:51:20,777 transreid.train INFO: mAP: 35.0%
+2026-10-04 16:51:20,777 transreid.train INFO: CMC curve, Rank-1  :55.0%
+2026-10-04 16:51:20,777 transreid.train INFO: CMC curve, Rank-5  :75.9%
+2026-10-04 16:51:20,778 transreid.train INFO: CMC curve, Rank-10 :83.1%
+2026-10-04 16:51:47,747 transreid.train INFO: Epoch[141] Iteration[50/93] Loss: 0.554 (reid 0.044, kd 0.509), Acc: 0.993, Grad: 7.10, Base Lr: 5.03e-05 | soft_kl 0.5094, top1_agreement 1, teacher_acc 1
+2026-10-04 16:52:06,631 transreid.train INFO: Epoch 141 done. Time per batch: 0.473[s] Speed: 270.8[samples/s] Peak mem: 27.7GB
+2026-10-04 16:52:33,956 transreid.train INFO: Epoch[142] Iteration[50/93] Loss: 0.524 (reid 0.022, kd 0.502), Acc: 0.996, Grad: 4.61, Base Lr: 4.88e-05 | soft_kl 0.5022, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:52:52,353 transreid.train INFO: Epoch 142 done. Time per batch: 0.467[s] Speed: 274.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:53:20,343 transreid.train INFO: Epoch[143] Iteration[50/93] Loss: 0.517 (reid 0.027, kd 0.491), Acc: 0.995, Grad: 4.51, Base Lr: 4.73e-05 | soft_kl 0.4905, top1_agreement 1, teacher_acc 1
+2026-10-04 16:53:38,732 transreid.train INFO: Epoch 143 done. Time per batch: 0.468[s] Speed: 273.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:54:06,703 transreid.train INFO: Epoch[144] Iteration[50/93] Loss: 0.528 (reid 0.030, kd 0.498), Acc: 0.994, Grad: 5.02, Base Lr: 4.57e-05 | soft_kl 0.4981, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:54:25,095 transreid.train INFO: Epoch 144 done. Time per batch: 0.468[s] Speed: 273.6[samples/s] Peak mem: 27.7GB
+2026-10-04 16:54:52,583 transreid.train INFO: Epoch[145] Iteration[50/93] Loss: 0.519 (reid 0.028, kd 0.492), Acc: 0.995, Grad: 4.64, Base Lr: 4.42e-05 | soft_kl 0.4915, top1_agreement 1, teacher_acc 1
+2026-10-04 16:55:11,439 transreid.train INFO: Epoch 145 done. Time per batch: 0.474[s] Speed: 270.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:55:39,035 transreid.train INFO: Epoch[146] Iteration[50/93] Loss: 0.514 (reid 0.026, kd 0.488), Acc: 0.995, Grad: 4.96, Base Lr: 4.28e-05 | soft_kl 0.4882, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:55:57,912 transreid.train INFO: Epoch 146 done. Time per batch: 0.475[s] Speed: 269.5[samples/s] Peak mem: 27.7GB
+2026-10-04 16:56:25,467 transreid.train INFO: Epoch[147] Iteration[50/93] Loss: 0.512 (reid 0.027, kd 0.485), Acc: 0.997, Grad: 4.80, Base Lr: 4.13e-05 | soft_kl 0.4848, top1_agreement 1, teacher_acc 1
+2026-10-04 16:56:43,884 transreid.train INFO: Epoch 147 done. Time per batch: 0.469[s] Speed: 273.1[samples/s] Peak mem: 27.7GB
+2026-10-04 16:57:11,216 transreid.train INFO: Epoch[148] Iteration[50/93] Loss: 0.537 (reid 0.044, kd 0.493), Acc: 0.993, Grad: 6.27, Base Lr: 3.99e-05 | soft_kl 0.4926, top1_agreement 1, teacher_acc 1
+2026-10-04 16:57:29,596 transreid.train INFO: Epoch 148 done. Time per batch: 0.467[s] Speed: 274.3[samples/s] Peak mem: 27.7GB
+2026-10-04 16:57:57,107 transreid.train INFO: Epoch[149] Iteration[50/93] Loss: 0.492 (reid 0.018, kd 0.474), Acc: 0.996, Grad: 4.12, Base Lr: 3.84e-05 | soft_kl 0.4742, top1_agreement 1, teacher_acc 1
+2026-10-04 16:58:15,961 transreid.train INFO: Epoch 149 done. Time per batch: 0.473[s] Speed: 270.4[samples/s] Peak mem: 27.7GB
+2026-10-04 16:58:46,495 transreid.train INFO: Epoch[150] Iteration[50/93] Loss: 0.502 (reid 0.025, kd 0.477), Acc: 0.996, Grad: 4.92, Base Lr: 3.70e-05 | soft_kl 0.4765, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 16:59:04,910 transreid.train INFO: Epoch 150 done. Time per batch: 0.501[s] Speed: 255.6[samples/s] Peak mem: 27.7GB
+2026-10-04 16:59:42,140 transreid.train INFO: Validation Results - Epoch: 150
+2026-10-04 16:59:42,140 transreid.train INFO: mAP: 35.6%
+2026-10-04 16:59:42,141 transreid.train INFO: CMC curve, Rank-1  :54.9%
+2026-10-04 16:59:42,141 transreid.train INFO: CMC curve, Rank-5  :75.9%
+2026-10-04 16:59:42,141 transreid.train INFO: CMC curve, Rank-10 :83.6%
+2026-10-04 17:00:09,192 transreid.train INFO: Epoch[151] Iteration[50/93] Loss: 0.514 (reid 0.027, kd 0.487), Acc: 0.996, Grad: 4.81, Base Lr: 3.57e-05 | soft_kl 0.4868, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:00:28,043 transreid.train INFO: Epoch 151 done. Time per batch: 0.473[s] Speed: 270.4[samples/s] Peak mem: 27.7GB
+2026-10-04 17:00:55,429 transreid.train INFO: Epoch[152] Iteration[50/93] Loss: 0.507 (reid 0.024, kd 0.483), Acc: 0.997, Grad: 4.71, Base Lr: 3.43e-05 | soft_kl 0.483, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:01:14,320 transreid.train INFO: Epoch 152 done. Time per batch: 0.473[s] Speed: 270.9[samples/s] Peak mem: 27.7GB
+2026-10-04 17:01:41,660 transreid.train INFO: Epoch[153] Iteration[50/93] Loss: 0.497 (reid 0.024, kd 0.473), Acc: 0.995, Grad: 5.06, Base Lr: 3.30e-05 | soft_kl 0.4734, top1_agreement 0.9922, teacher_acc 0.9922
+2026-10-04 17:02:00,140 transreid.train INFO: Epoch 153 done. Time per batch: 0.468[s] Speed: 273.5[samples/s] Peak mem: 27.7GB
+2026-10-04 17:02:27,707 transreid.train INFO: Epoch[154] Iteration[50/93] Loss: 0.499 (reid 0.025, kd 0.473), Acc: 0.996, Grad: 4.74, Base Lr: 3.17e-05 | soft_kl 0.4735, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:02:46,127 transreid.train INFO: Epoch 154 done. Time per batch: 0.470[s] Speed: 272.6[samples/s] Peak mem: 27.7GB
+2026-10-04 17:03:13,582 transreid.train INFO: Epoch[155] Iteration[50/93] Loss: 0.493 (reid 0.019, kd 0.473), Acc: 0.997, Grad: 4.22, Base Lr: 3.04e-05 | soft_kl 0.4734, top1_agreement 0.9844, teacher_acc 0.9922
+2026-10-04 17:03:32,442 transreid.train INFO: Epoch 155 done. Time per batch: 0.473[s] Speed: 270.5[samples/s] Peak mem: 27.7GB
+2026-10-04 17:03:59,789 transreid.train INFO: Epoch[156] Iteration[50/93] Loss: 0.479 (reid 0.015, kd 0.464), Acc: 0.997, Grad: 3.40, Base Lr: 2.91e-05 | soft_kl 0.4638, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:04:18,196 transreid.train INFO: Epoch 156 done. Time per batch: 0.467[s] Speed: 273.9[samples/s] Peak mem: 27.7GB
+2026-10-04 17:04:45,739 transreid.train INFO: Epoch[157] Iteration[50/93] Loss: 0.483 (reid 0.028, kd 0.455), Acc: 0.996, Grad: 4.08, Base Lr: 2.79e-05 | soft_kl 0.4547, top1_agreement 1, teacher_acc 1
+2026-10-04 17:05:04,228 transreid.train INFO: Epoch 157 done. Time per batch: 0.470[s] Speed: 272.1[samples/s] Peak mem: 27.7GB
+2026-10-04 17:05:31,927 transreid.train INFO: Epoch[158] Iteration[50/93] Loss: 0.507 (reid 0.033, kd 0.474), Acc: 0.996, Grad: 5.31, Base Lr: 2.67e-05 | soft_kl 0.4739, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:05:50,333 transreid.train INFO: Epoch 158 done. Time per batch: 0.468[s] Speed: 273.4[samples/s] Peak mem: 27.7GB
+2026-10-04 17:06:18,366 transreid.train INFO: Epoch[159] Iteration[50/93] Loss: 0.480 (reid 0.017, kd 0.462), Acc: 0.997, Grad: 4.04, Base Lr: 2.55e-05 | soft_kl 0.4622, top1_agreement 1, teacher_acc 1
+2026-10-04 17:06:36,744 transreid.train INFO: Epoch 159 done. Time per batch: 0.469[s] Speed: 272.9[samples/s] Peak mem: 27.7GB
+2026-10-04 17:07:04,599 transreid.train INFO: Epoch[160] Iteration[50/93] Loss: 0.480 (reid 0.023, kd 0.457), Acc: 0.996, Grad: 4.04, Base Lr: 2.43e-05 | soft_kl 0.4573, top1_agreement 1, teacher_acc 1
+2026-10-04 17:07:23,498 transreid.train INFO: Epoch 160 done. Time per batch: 0.474[s] Speed: 269.8[samples/s] Peak mem: 27.7GB
+2026-10-04 17:08:00,208 transreid.train INFO: Validation Results - Epoch: 160
+2026-10-04 17:08:00,209 transreid.train INFO: mAP: 36.3%
+2026-10-04 17:08:00,209 transreid.train INFO: CMC curve, Rank-1  :55.9%
+2026-10-04 17:08:00,209 transreid.train INFO: CMC curve, Rank-5  :77.0%
+2026-10-04 17:08:00,210 transreid.train INFO: CMC curve, Rank-10 :84.9%
+2026-10-04 17:08:27,285 transreid.train INFO: Epoch[161] Iteration[50/93] Loss: 0.480 (reid 0.022, kd 0.458), Acc: 0.997, Grad: 4.19, Base Lr: 2.32e-05 | soft_kl 0.4581, top1_agreement 0.9688, teacher_acc 0.9844
+2026-10-04 17:08:45,669 transreid.train INFO: Epoch 161 done. Time per batch: 0.467[s] Speed: 273.9[samples/s] Peak mem: 27.7GB
+2026-10-04 17:09:12,958 transreid.train INFO: Epoch[162] Iteration[50/93] Loss: 0.481 (reid 0.026, kd 0.455), Acc: 0.996, Grad: 5.15, Base Lr: 2.21e-05 | soft_kl 0.4553, top1_agreement 1, teacher_acc 1
+2026-10-04 17:09:31,376 transreid.train INFO: Epoch 162 done. Time per batch: 0.467[s] Speed: 274.2[samples/s] Peak mem: 27.7GB
+2026-10-04 17:09:59,256 transreid.train INFO: Epoch[163] Iteration[50/93] Loss: 0.477 (reid 0.026, kd 0.451), Acc: 0.997, Grad: 3.96, Base Lr: 2.10e-05 | soft_kl 0.4511, top1_agreement 1, teacher_acc 1
+2026-10-04 17:10:18,107 transreid.train INFO: Epoch 163 done. Time per batch: 0.473[s] Speed: 270.5[samples/s] Peak mem: 27.7GB
+2026-10-04 17:10:45,662 transreid.train INFO: Epoch[164] Iteration[50/93] Loss: 0.472 (reid 0.022, kd 0.450), Acc: 0.996, Grad: 4.20, Base Lr: 1.99e-05 | soft_kl 0.4497, top1_agreement 1, teacher_acc 1
+2026-10-04 17:11:04,035 transreid.train INFO: Epoch 164 done. Time per batch: 0.469[s] Speed: 273.1[samples/s] Peak mem: 27.7GB
+2026-10-04 17:11:31,511 transreid.train INFO: Epoch[165] Iteration[50/93] Loss: 0.471 (reid 0.021, kd 0.450), Acc: 0.997, Grad: 3.83, Base Lr: 1.89e-05 | soft_kl 0.4504, top1_agreement 1, teacher_acc 1
+2026-10-04 17:11:49,905 transreid.train INFO: Epoch 165 done. Time per batch: 0.468[s] Speed: 273.5[samples/s] Peak mem: 27.7GB
+2026-10-04 17:12:17,404 transreid.train INFO: Epoch[166] Iteration[50/93] Loss: 0.466 (reid 0.018, kd 0.449), Acc: 0.998, Grad: 3.63, Base Lr: 1.79e-05 | soft_kl 0.4485, top1_agreement 1, teacher_acc 1
+2026-10-04 17:12:36,285 transreid.train INFO: Epoch 166 done. Time per batch: 0.474[s] Speed: 270.3[samples/s] Peak mem: 27.7GB
+2026-10-04 17:13:03,825 transreid.train INFO: Epoch[167] Iteration[50/93] Loss: 0.477 (reid 0.026, kd 0.451), Acc: 0.996, Grad: 4.51, Base Lr: 1.69e-05 | soft_kl 0.4509, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:13:22,275 transreid.train INFO: Epoch 167 done. Time per batch: 0.470[s] Speed: 272.6[samples/s] Peak mem: 27.7GB
+2026-10-04 17:13:49,883 transreid.train INFO: Epoch[168] Iteration[50/93] Loss: 0.476 (reid 0.029, kd 0.447), Acc: 0.996, Grad: 4.28, Base Lr: 1.59e-05 | soft_kl 0.4473, top1_agreement 1, teacher_acc 1
+2026-10-04 17:14:08,756 transreid.train INFO: Epoch 168 done. Time per batch: 0.473[s] Speed: 270.5[samples/s] Peak mem: 27.7GB
+2026-10-04 17:14:36,137 transreid.train INFO: Epoch[169] Iteration[50/93] Loss: 0.465 (reid 0.025, kd 0.440), Acc: 0.997, Grad: 4.26, Base Lr: 1.50e-05 | soft_kl 0.4403, top1_agreement 1, teacher_acc 1
+2026-10-04 17:14:55,006 transreid.train INFO: Epoch 169 done. Time per batch: 0.472[s] Speed: 271.1[samples/s] Peak mem: 27.7GB
+2026-10-04 17:15:22,501 transreid.train INFO: Epoch[170] Iteration[50/93] Loss: 0.456 (reid 0.014, kd 0.442), Acc: 0.998, Grad: 3.21, Base Lr: 1.41e-05 | soft_kl 0.4417, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:15:40,944 transreid.train INFO: Epoch 170 done. Time per batch: 0.469[s] Speed: 273.0[samples/s] Peak mem: 27.7GB
+2026-10-04 17:16:17,701 transreid.train INFO: Validation Results - Epoch: 170
+2026-10-04 17:16:17,702 transreid.train INFO: mAP: 36.6%
+2026-10-04 17:16:17,702 transreid.train INFO: CMC curve, Rank-1  :57.2%
+2026-10-04 17:16:17,703 transreid.train INFO: CMC curve, Rank-5  :77.5%
+2026-10-04 17:16:17,703 transreid.train INFO: CMC curve, Rank-10 :85.0%
+2026-10-04 17:16:44,927 transreid.train INFO: Epoch[171] Iteration[50/93] Loss: 0.451 (reid 0.016, kd 0.434), Acc: 0.998, Grad: 2.97, Base Lr: 1.32e-05 | soft_kl 0.4343, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:17:03,447 transreid.train INFO: Epoch 171 done. Time per batch: 0.470[s] Speed: 272.2[samples/s] Peak mem: 27.7GB
+2026-10-04 17:17:31,060 transreid.train INFO: Epoch[172] Iteration[50/93] Loss: 0.458 (reid 0.016, kd 0.442), Acc: 0.997, Grad: 4.16, Base Lr: 1.24e-05 | soft_kl 0.442, top1_agreement 1, teacher_acc 1
+2026-10-04 17:17:49,449 transreid.train INFO: Epoch 172 done. Time per batch: 0.470[s] Speed: 272.5[samples/s] Peak mem: 27.7GB
+2026-10-04 17:18:16,877 transreid.train INFO: Epoch[173] Iteration[50/93] Loss: 0.464 (reid 0.023, kd 0.441), Acc: 0.997, Grad: 3.91, Base Lr: 1.16e-05 | soft_kl 0.4412, top1_agreement 1, teacher_acc 1
+2026-10-04 17:18:35,282 transreid.train INFO: Epoch 173 done. Time per batch: 0.468[s] Speed: 273.3[samples/s] Peak mem: 27.7GB
+2026-10-04 17:19:02,673 transreid.train INFO: Epoch[174] Iteration[50/93] Loss: 0.468 (reid 0.024, kd 0.444), Acc: 0.996, Grad: 3.44, Base Lr: 1.08e-05 | soft_kl 0.444, top1_agreement 1, teacher_acc 1
+2026-10-04 17:19:21,533 transreid.train INFO: Epoch 174 done. Time per batch: 0.472[s] Speed: 271.1[samples/s] Peak mem: 27.7GB
+2026-10-04 17:19:49,389 transreid.train INFO: Epoch[175] Iteration[50/93] Loss: 0.465 (reid 0.021, kd 0.444), Acc: 0.996, Grad: 4.02, Base Lr: 1.00e-05 | soft_kl 0.4444, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:20:08,287 transreid.train INFO: Epoch 175 done. Time per batch: 0.473[s] Speed: 270.5[samples/s] Peak mem: 27.7GB
+2026-10-04 17:20:36,387 transreid.train INFO: Epoch[176] Iteration[50/93] Loss: 0.451 (reid 0.016, kd 0.435), Acc: 0.998, Grad: 3.58, Base Lr: 9.26e-06 | soft_kl 0.4353, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:20:54,791 transreid.train INFO: Epoch 176 done. Time per batch: 0.468[s] Speed: 273.2[samples/s] Peak mem: 27.7GB
+2026-10-04 17:21:22,348 transreid.train INFO: Epoch[177] Iteration[50/93] Loss: 0.449 (reid 0.018, kd 0.431), Acc: 0.996, Grad: 3.40, Base Lr: 8.55e-06 | soft_kl 0.4312, top1_agreement 1, teacher_acc 1
+2026-10-04 17:21:41,244 transreid.train INFO: Epoch 177 done. Time per batch: 0.475[s] Speed: 269.4[samples/s] Peak mem: 27.7GB
+2026-10-04 17:22:30,165 transreid.train INFO: Epoch[178] Iteration[50/93] Loss: 0.455 (reid 0.016, kd 0.439), Acc: 0.998, Grad: 3.29, Base Lr: 7.88e-06 | soft_kl 0.4392, top1_agreement 1, teacher_acc 1
+2026-10-04 17:22:48,562 transreid.train INFO: Epoch 178 done. Time per batch: 0.698[s] Speed: 183.3[samples/s] Peak mem: 27.7GB
+2026-10-04 17:23:16,133 transreid.train INFO: Epoch[179] Iteration[50/93] Loss: 0.455 (reid 0.026, kd 0.429), Acc: 0.996, Grad: 3.88, Base Lr: 7.23e-06 | soft_kl 0.4288, top1_agreement 1, teacher_acc 1
+2026-10-04 17:23:34,532 transreid.train INFO: Epoch 179 done. Time per batch: 0.470[s] Speed: 272.1[samples/s] Peak mem: 27.7GB
+2026-10-04 17:24:02,264 transreid.train INFO: Epoch[180] Iteration[50/93] Loss: 0.462 (reid 0.022, kd 0.440), Acc: 0.997, Grad: 3.91, Base Lr: 6.61e-06 | soft_kl 0.4397, top1_agreement 0.9844, teacher_acc 1
+2026-10-04 17:24:20,694 transreid.train INFO: Epoch 180 done. Time per batch: 0.470[s] Speed: 272.1[samples/s] Peak mem: 27.7GB
+2026-10-04 17:24:57,939 transreid.train INFO: Validation Results - Epoch: 180
+2026-10-04 17:24:57,940 transreid.train INFO: mAP: 37.3%
+2026-10-04 17:24:57,941 transreid.train INFO: CMC curve, Rank-1  :57.3%
+2026-10-04 17:24:57,941 transreid.train INFO: CMC curve, Rank-5  :77.7%
+2026-10-04 17:24:57,941 transreid.train INFO: CMC curve, Rank-10 :85.2%
+2026-10-04 17:25:25,106 transreid.train INFO: Epoch[181] Iteration[50/93] Loss: 0.446 (reid 0.021, kd 0.425), Acc: 0.997, Grad: 3.93, Base Lr: 6.01e-06 | soft_kl 0.4253, top1_agreement 1, teacher_acc 1
+2026-10-04 17:25:43,969 transreid.train INFO: Epoch 181 done. Time per batch: 0.475[s] Speed: 269.5[samples/s] Peak mem: 27.7GB
+2026-10-04 17:26:11,510 transreid.train INFO: Epoch[182] Iteration[50/93] Loss: 0.459 (reid 0.022, kd 0.437), Acc: 0.998, Grad: 4.12, Base Lr: 5.45e-06 | soft_kl 0.4373, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:26:29,960 transreid.train INFO: Epoch 182 done. Time per batch: 0.469[s] Speed: 272.9[samples/s] Peak mem: 27.7GB
+2026-10-04 17:26:57,891 transreid.train INFO: Epoch[183] Iteration[50/93] Loss: 0.448 (reid 0.019, kd 0.429), Acc: 0.997, Grad: 3.55, Base Lr: 4.92e-06 | soft_kl 0.4287, top1_agreement 1, teacher_acc 1
+2026-10-04 17:27:16,316 transreid.train INFO: Epoch 183 done. Time per batch: 0.471[s] Speed: 271.8[samples/s] Peak mem: 27.7GB
+2026-10-04 17:27:43,853 transreid.train INFO: Epoch[184] Iteration[50/93] Loss: 0.455 (reid 0.019, kd 0.435), Acc: 0.997, Grad: 3.75, Base Lr: 4.42e-06 | soft_kl 0.4353, top1_agreement 1, teacher_acc 1
+2026-10-04 17:28:02,235 transreid.train INFO: Epoch 184 done. Time per batch: 0.469[s] Speed: 272.8[samples/s] Peak mem: 27.7GB
+2026-10-04 17:28:29,783 transreid.train INFO: Epoch[185] Iteration[50/93] Loss: 0.449 (reid 0.016, kd 0.433), Acc: 0.998, Grad: 2.98, Base Lr: 3.95e-06 | soft_kl 0.4329, top1_agreement 0.9922, teacher_acc 0.9922
+2026-10-04 17:28:48,225 transreid.train INFO: Epoch 185 done. Time per batch: 0.470[s] Speed: 272.3[samples/s] Peak mem: 27.7GB
+2026-10-04 17:29:15,752 transreid.train INFO: Epoch[186] Iteration[50/93] Loss: 0.455 (reid 0.018, kd 0.437), Acc: 0.997, Grad: 3.85, Base Lr: 3.50e-06 | soft_kl 0.4366, top1_agreement 1, teacher_acc 1
+2026-10-04 17:29:34,140 transreid.train INFO: Epoch 186 done. Time per batch: 0.469[s] Speed: 272.7[samples/s] Peak mem: 27.7GB
+2026-10-04 17:30:01,752 transreid.train INFO: Epoch[187] Iteration[50/93] Loss: 0.443 (reid 0.018, kd 0.425), Acc: 0.997, Grad: 3.44, Base Lr: 3.09e-06 | soft_kl 0.4249, top1_agreement 1, teacher_acc 1
+2026-10-04 17:30:20,166 transreid.train INFO: Epoch 187 done. Time per batch: 0.470[s] Speed: 272.2[samples/s] Peak mem: 27.7GB
+2026-10-04 17:30:47,835 transreid.train INFO: Epoch[188] Iteration[50/93] Loss: 0.450 (reid 0.022, kd 0.429), Acc: 0.997, Grad: 3.62, Base Lr: 2.71e-06 | soft_kl 0.4288, top1_agreement 1, teacher_acc 1
+2026-10-04 17:31:06,200 transreid.train INFO: Epoch 188 done. Time per batch: 0.470[s] Speed: 272.2[samples/s] Peak mem: 27.7GB
+2026-10-04 17:31:33,778 transreid.train INFO: Epoch[189] Iteration[50/93] Loss: 0.453 (reid 0.020, kd 0.433), Acc: 0.997, Grad: 3.86, Base Lr: 2.36e-06 | soft_kl 0.433, top1_agreement 1, teacher_acc 1
+2026-10-04 17:31:52,610 transreid.train INFO: Epoch 189 done. Time per batch: 0.474[s] Speed: 270.2[samples/s] Peak mem: 27.7GB
+2026-10-04 17:32:20,689 transreid.train INFO: Epoch[190] Iteration[50/93] Loss: 0.442 (reid 0.019, kd 0.424), Acc: 0.997, Grad: 3.71, Base Lr: 2.04e-06 | soft_kl 0.4239, top1_agreement 0.9922, teacher_acc 0.9922
+2026-10-04 17:32:39,075 transreid.train INFO: Epoch 190 done. Time per batch: 0.470[s] Speed: 272.4[samples/s] Peak mem: 27.7GB
+2026-10-04 17:33:15,648 transreid.train INFO: Validation Results - Epoch: 190
+2026-10-04 17:33:15,649 transreid.train INFO: mAP: 37.2%
+2026-10-04 17:33:15,650 transreid.train INFO: CMC curve, Rank-1  :57.4%
+2026-10-04 17:33:15,650 transreid.train INFO: CMC curve, Rank-5  :78.3%
+2026-10-04 17:33:15,650 transreid.train INFO: CMC curve, Rank-10 :85.2%
+2026-10-04 17:33:42,784 transreid.train INFO: Epoch[191] Iteration[50/93] Loss: 0.454 (reid 0.024, kd 0.429), Acc: 0.996, Grad: 4.04, Base Lr: 1.74e-06 | soft_kl 0.4292, top1_agreement 0.9922, teacher_acc 1
+2026-10-04 17:34:01,273 transreid.train INFO: Epoch 191 done. Time per batch: 0.470[s] Speed: 272.3[samples/s] Peak mem: 27.7GB
+2026-10-04 17:34:28,931 transreid.train INFO: Epoch[192] Iteration[50/93] Loss: 0.453 (reid 0.020, kd 0.433), Acc: 0.998, Grad: 3.83, Base Lr: 1.48e-06 | soft_kl 0.4331, top1_agreement 0.9922, teacher_acc 0.9922
+2026-10-04 17:34:47,335 transreid.train INFO: Epoch 192 done. Time per batch: 0.470[s] Speed: 272.1[samples/s] Peak mem: 27.7GB
+2026-10-04 17:35:14,976 transreid.train INFO: Epoch[193] Iteration[50/93] Loss: 0.457 (reid 0.016, kd 0.441), Acc: 0.998, Grad: 2.98, Base Lr: 1.25e-06 | soft_kl 0.4411, top1_agreement 1, teacher_acc 1
+2026-10-04 17:35:33,362 transreid.train INFO: Epoch 193 done. Time per batch: 0.470[s] Speed: 272.3[samples/s] Peak mem: 27.7GB
+2026-10-04 17:36:00,998 transreid.train INFO: Epoch[194] Iteration[50/93] Loss: 0.452 (reid 0.017, kd 0.436), Acc: 0.998, Grad: 3.40, Base Lr: 1.05e-06 | soft_kl 0.4358, top1_agreement 1, teacher_acc 1
+2026-10-04 17:36:19,869 transreid.train INFO: Epoch 194 done. Time per batch: 0.475[s] Speed: 269.3[samples/s] Peak mem: 27.7GB
+2026-10-04 17:36:47,538 transreid.train INFO: Epoch[195] Iteration[50/93] Loss: 0.450 (reid 0.023, kd 0.427), Acc: 0.997, Grad: 3.79, Base Lr: 8.85e-07 | soft_kl 0.4268, top1_agreement 1, teacher_acc 1
+2026-10-04 17:37:05,947 transreid.train INFO: Epoch 195 done. Time per batch: 0.471[s] Speed: 272.0[samples/s] Peak mem: 27.7GB
+2026-10-04 17:37:33,649 transreid.train INFO: Epoch[196] Iteration[50/93] Loss: 0.440 (reid 0.015, kd 0.426), Acc: 0.998, Grad: 3.29, Base Lr: 7.46e-07 | soft_kl 0.4258, top1_agreement 1, teacher_acc 1
+2026-10-04 17:37:52,541 transreid.train INFO: Epoch 196 done. Time per batch: 0.475[s] Speed: 269.3[samples/s] Peak mem: 27.7GB
+2026-10-04 17:38:20,158 transreid.train INFO: Epoch[197] Iteration[50/93] Loss: 0.447 (reid 0.025, kd 0.422), Acc: 0.996, Grad: 4.43, Base Lr: 6.38e-07 | soft_kl 0.422, top1_agreement 0.9922, teacher_acc 0.9922
+2026-10-04 17:38:38,582 transreid.train INFO: Epoch 197 done. Time per batch: 0.470[s] Speed: 272.4[samples/s] Peak mem: 27.7GB
+2026-10-04 17:39:06,222 transreid.train INFO: Epoch[198] Iteration[50/93] Loss: 0.450 (reid 0.017, kd 0.433), Acc: 0.997, Grad: 3.94, Base Lr: 5.62e-07 | soft_kl 0.4331, top1_agreement 0.9922, teacher_acc 0.9922
+2026-10-04 17:39:24,661 transreid.train INFO: Epoch 198 done. Time per batch: 0.471[s] Speed: 271.7[samples/s] Peak mem: 27.7GB
+2026-10-04 17:39:52,346 transreid.train INFO: Epoch[199] Iteration[50/93] Loss: 0.443 (reid 0.015, kd 0.428), Acc: 0.998, Grad: 2.58, Base Lr: 5.15e-07 | soft_kl 0.4278, top1_agreement 1, teacher_acc 1
+2026-10-04 17:40:11,263 transreid.train INFO: Epoch 199 done. Time per batch: 0.476[s] Speed: 268.8[samples/s] Peak mem: 27.7GB
+2026-10-04 17:40:38,919 transreid.train INFO: Epoch[200] Iteration[50/93] Loss: 0.463 (reid 0.020, kd 0.443), Acc: 0.997, Grad: 4.02, Base Lr: 5.00e-07 | soft_kl 0.443, top1_agreement 1, teacher_acc 1
+2026-10-04 17:40:57,345 transreid.train INFO: Epoch 200 done. Time per batch: 0.471[s] Speed: 271.8[samples/s] Peak mem: 27.7GB
+2026-10-04 17:41:33,953 transreid.train INFO: Validation Results - Epoch: 200
+2026-10-04 17:41:33,954 transreid.train INFO: mAP: 37.3%
+2026-10-04 17:41:33,954 transreid.train INFO: CMC curve, Rank-1  :57.5%
+2026-10-04 17:41:33,954 transreid.train INFO: CMC curve, Rank-5  :78.1%
+2026-10-04 17:41:33,955 transreid.train INFO: CMC curve, Rank-10 :85.2%
+2026-10-04 17:41:37,174 transreid.train INFO: Training done. Best mAP 37.5% at epoch 30

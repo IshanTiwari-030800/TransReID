@@ -1,0 +1,162 @@
+2026-10-04 17:41:50,814 transreid INFO: Saving model in the path :kd_runs/market1501/soft_kd_ft
+2026-10-04 17:41:50,814 transreid INFO: Namespace(config_file='configs/KD/Market/finetune.yml', opts=['SOLVER.RESUME', 'True', 'MODEL.PRETRAIN_PATH', 'kd_runs/market1501/soft_kd/transformer_best.pth', 'OUTPUT_DIR', 'kd_runs/market1501/soft_kd_ft', 'WANDB.NAME', 'market1501_soft_kd_ft'], local_rank=0)
+2026-10-04 17:41:50,820 transreid INFO: Code revision: d84f18b8add2149f7bd99ee3e6185522db83eb65
+2026-10-04 17:41:50,820 transreid INFO: Loaded configuration file configs/KD/Market/finetune.yml
+2026-10-04 17:41:50,820 transreid INFO: Running with config:
+DATALOADER:
+  NUM_INSTANCE: 4
+  NUM_WORKERS: 8
+  SAMPLER: softmax_triplet
+DATASETS:
+  NAMES: market1501
+  ROOT_DIR: /mnt/data/ishant/datasets/
+INPUT:
+  NUM_VIEWS: 1
+  PADDING: 10
+  PIXEL_MEAN: [0.5, 0.5, 0.5]
+  PIXEL_STD: [0.5, 0.5, 0.5]
+  PROB: 0.5
+  RE_PROB: 0.5
+  SIZE_TEST: [256, 128]
+  SIZE_TRAIN: [256, 128]
+KD:
+  DINO:
+    BOTTLENECK_DIM: 256
+    CENTERING: sinkhorn_knopp
+    CENTER_MOMENTUM: 0.9
+    FREEZE_LAST_LAYER_EPOCHS: 1
+    HEAD_MOMENTUM: 0.996
+    HIDDEN_DIM: 2048
+    KMEANS_ITERS: 30
+    KOLEO_EXCLUDE_SAME_ID: True
+    KOLEO_WEIGHT: 0.1
+    OUT_DIM: 4096
+    SAME_VIEW_PAIRS: True
+    SK_ITERS: 3
+    STUDENT_TEMP: 0.1
+    STUDENT_VIEWS: 1
+    TEACHER_HEAD: kmeans
+    TEACHER_TEMP: 0.07
+    WARMUP_TEACHER_TEMP: 0.04
+    WARMUP_TEACHER_TEMP_EPOCHS: 30
+    WEIGHT: 1.0
+  METHOD: none
+  SOFT:
+    TEMPERATURE: 4.0
+    WEIGHT: 1.0
+  TEACHER:
+    CONFIG: 
+    EVAL_AT_START: True
+    WEIGHT: 
+MODEL:
+  ATT_DROP_RATE: 0.0
+  COS_LAYER: False
+  DEFORM:
+    BLOCKS: []
+    DOWNSAMPLE: 2
+    GROUPS: 4
+    KERNEL: 5
+    OFFSET_RANGE: 2.0
+  DEVICE: cuda
+  DEVICE_ID: 0
+  DEVIDE_LENGTH: 4
+  DIST_TRAIN: False
+  DROP_OUT: 0.0
+  DROP_PATH: 0.1
+  GRAD_CHECKPOINT: False
+  ID_LOSS_TYPE: softmax
+  ID_LOSS_WEIGHT: 1.0
+  IF_LABELSMOOTH: off
+  IF_WITH_CENTER: no
+  JPM: False
+  LAST_STRIDE: 1
+  METRIC_LOSS_TYPE: triplet
+  NAME: transformer
+  NECK: bnneck
+  NO_MARGIN: True
+  PRETRAIN_CHOICE: finetune
+  PRETRAIN_PATH: kd_runs/market1501/soft_kd/transformer_best.pth
+  RE_ARRANGE: True
+  SHIFT_NUM: 5
+  SHUFFLE_GROUP: 2
+  SIE_CAMERA: False
+  SIE_COE: 3.0
+  SIE_VIEW: False
+  STRIDE_SIZE: [8, 8]
+  TRANSFORMER_TYPE: deformable_vit_base_patch8_TransReID
+  TRIPLET_LOSS_WEIGHT: 1.0
+OUTPUT_DIR: kd_runs/market1501/soft_kd_ft
+SOLVER:
+  BASE_LR: 2.5e-05
+  BIAS_LR_FACTOR: 1
+  CENTER_LOSS_WEIGHT: 0.0005
+  CENTER_LR: 0.5
+  CHECKPOINT_PERIOD: 10
+  CLIP_GRAD: 3.0
+  COSINE_MARGIN: 0.5
+  COSINE_SCALE: 30
+  EVAL_PERIOD: 5
+  GAMMA: 0.1
+  IMS_PER_BATCH: 128
+  LARGE_FC_LR: False
+  LOG_PERIOD: 50
+  MARGIN: 0.3
+  MAX_EPOCHS: 60
+  MAX_ITERS_PER_EPOCH: 0
+  MOMENTUM: 0.9
+  OPTIMIZER_NAME: AdamW
+  RESUME: True
+  SEED: 1234
+  STEPS: (40, 70)
+  WARMUP_EPOCHS: 5
+  WARMUP_FACTOR: 0.01
+  WARMUP_METHOD: linear
+  WEIGHT_DECAY: 0.05
+  WEIGHT_DECAY_BIAS: 0.0005
+TEST:
+  DIST_MAT: dist_mat.npy
+  EVAL: True
+  FEAT_NORM: yes
+  IMS_PER_BATCH: 256
+  NECK_FEAT: before
+  RE_RANKING: False
+  WEIGHT: 
+WANDB:
+  ENABLED: True
+  NAME: market1501_soft_kd_ft
+  PROJECT: transreid-kd
+2026-10-04 17:41:53,821 transreid INFO: Student: deformable_vit_base_patch8_TransReID (87.0M params incl. KD head), initialised from: kd_runs/market1501/soft_kd/transformer_best.pth
+2026-10-04 17:41:53,954 transreid.train INFO: SOLVER.RESUME is on but kd_runs/market1501/soft_kd_ft/checkpoint_latest.pth does not exist; starting from scratch
+2026-10-04 17:41:56,199 transreid.train INFO: start training: KD method none, student sees 1 view(s), teacher sees 0
+2026-10-04 17:42:35,756 transreid.train INFO: Epoch[1] Iteration[50/93] Loss: 1.078 (reid 1.078, kd 0.000), Acc: 0.845, Grad: 13.42, Base Lr: 5.20e-06 | 
+2026-10-04 17:42:52,452 transreid.train INFO: Epoch 1 done. Time per batch: 0.605[s] Speed: 211.6[samples/s] Peak mem: 27.3GB
+2026-10-04 17:43:16,509 transreid.train INFO: Epoch[2] Iteration[50/93] Loss: 0.810 (reid 0.810, kd 0.000), Acc: 0.897, Grad: 11.61, Base Lr: 1.01e-05 | 
+2026-10-04 17:43:33,595 transreid.train INFO: Epoch 2 done. Time per batch: 0.429[s] Speed: 298.5[samples/s] Peak mem: 27.3GB
+2026-10-04 17:43:58,787 transreid.train INFO: Epoch[3] Iteration[50/93] Loss: 0.737 (reid 0.737, kd 0.000), Acc: 0.913, Grad: 11.45, Base Lr: 1.51e-05 | 
+2026-10-04 17:44:15,559 transreid.train INFO: Epoch 3 done. Time per batch: 0.426[s] Speed: 300.1[samples/s] Peak mem: 27.3GB
+2026-10-04 17:44:40,857 transreid.train INFO: Epoch[4] Iteration[50/93] Loss: 0.712 (reid 0.712, kd 0.000), Acc: 0.916, Grad: 11.75, Base Lr: 2.00e-05 | 
+2026-10-04 17:44:57,699 transreid.train INFO: Epoch 4 done. Time per batch: 0.429[s] Speed: 298.6[samples/s] Peak mem: 27.3GB
+2026-10-04 17:45:22,955 transreid.train INFO: Epoch[5] Iteration[50/93] Loss: 0.689 (reid 0.689, kd 0.000), Acc: 0.924, Grad: 12.30, Base Lr: 2.46e-05 | 
+2026-10-04 17:45:39,802 transreid.train INFO: Epoch 5 done. Time per batch: 0.427[s] Speed: 299.4[samples/s] Peak mem: 27.3GB
+2026-10-04 17:46:16,691 transreid.train INFO: Validation Results - Epoch: 5
+2026-10-04 17:46:16,692 transreid.train INFO: mAP: 41.5%
+2026-10-04 17:46:16,692 transreid.train INFO: CMC curve, Rank-1  :62.1%
+2026-10-04 17:46:16,693 transreid.train INFO: CMC curve, Rank-5  :83.2%
+2026-10-04 17:46:16,693 transreid.train INFO: CMC curve, Rank-10 :89.5%
+2026-10-04 17:46:17,015 transreid.train INFO: New best eval mAP: 41.5% (epoch 5) -> saved transformer_best.pth
+2026-10-04 17:46:41,759 transreid.train INFO: Epoch[6] Iteration[50/93] Loss: 0.677 (reid 0.677, kd 0.000), Acc: 0.930, Grad: 12.35, Base Lr: 2.44e-05 | 
+2026-10-04 17:46:58,957 transreid.train INFO: Epoch 6 done. Time per batch: 0.431[s] Speed: 297.3[samples/s] Peak mem: 27.3GB
+2026-10-04 17:47:24,021 transreid.train INFO: Epoch[7] Iteration[50/93] Loss: 0.660 (reid 0.660, kd 0.000), Acc: 0.933, Grad: 12.06, Base Lr: 2.42e-05 | 
+2026-10-04 17:47:40,816 transreid.train INFO: Epoch 7 done. Time per batch: 0.426[s] Speed: 300.6[samples/s] Peak mem: 27.3GB
+2026-10-04 17:48:06,175 transreid.train INFO: Epoch[8] Iteration[50/93] Loss: 0.626 (reid 0.626, kd 0.000), Acc: 0.938, Grad: 12.70, Base Lr: 2.39e-05 | 
+2026-10-04 17:48:23,399 transreid.train INFO: Epoch 8 done. Time per batch: 0.431[s] Speed: 297.0[samples/s] Peak mem: 27.3GB
+2026-10-04 17:48:48,595 transreid.train INFO: Epoch[9] Iteration[50/93] Loss: 0.602 (reid 0.602, kd 0.000), Acc: 0.940, Grad: 12.69, Base Lr: 2.36e-05 | 
+2026-10-04 17:49:05,417 transreid.train INFO: Epoch 9 done. Time per batch: 0.428[s] Speed: 299.4[samples/s] Peak mem: 27.3GB
+2026-10-04 17:49:30,521 transreid.train INFO: Epoch[10] Iteration[50/93] Loss: 0.578 (reid 0.578, kd 0.000), Acc: 0.942, Grad: 11.94, Base Lr: 2.33e-05 | 
+2026-10-04 17:49:47,774 transreid.train INFO: Epoch 10 done. Time per batch: 0.431[s] Speed: 297.0[samples/s] Peak mem: 27.3GB
+2026-10-04 17:50:24,302 transreid.train INFO: Validation Results - Epoch: 10
+2026-10-04 17:50:24,303 transreid.train INFO: mAP: 42.3%
+2026-10-04 17:50:24,303 transreid.train INFO: CMC curve, Rank-1  :62.3%
+2026-10-04 17:50:24,304 transreid.train INFO: CMC curve, Rank-5  :83.2%
+2026-10-04 17:50:24,304 transreid.train INFO: CMC curve, Rank-10 :89.5%
+2026-10-04 17:50:24,800 transreid.train INFO: New best eval mAP: 42.3% (epoch 10) -> saved transformer_best.pth
