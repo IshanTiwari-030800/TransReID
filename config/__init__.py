@@ -12,5 +12,5 @@ _DEFAULTS = cfg.clone()
 
 
 def default_cfg():
-    """A fresh copy of the unmerged defaults, e.g. for building a second model (a KD teacher) from its own yml."""
+    """A fresh copy of the unmerged defaults, e.g. for building a second model from its own yml."""
     return _DEFAULTS.clone()

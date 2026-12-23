@@ -227,3 +227,6 @@ ENV/
 # KD runs (kd_runs/<dataset>/<method>/): logs, metrics and configs are committed; model weights are too large for git
 kd_runs/**/*.pth
 kd_runs/**/*.pth.tmp
+
+# Training outputs (weights, logs, W\&B)
+runs/

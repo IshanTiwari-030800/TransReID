@@ -1,3 +1,21 @@
+# TransReID (merged codebase)
+
+One codebase for all TransReID work. Upstream README below.
+
+| Task | Command |
+|---|---|
+| Baseline | `slurm/train.sh baseline/<run> <config> ...` |
+| Full TransReID | `slurm/train.sh sie_jpm/<run> <config> MODEL.JPM True MODEL.SIE_CAMERA True [MODEL.SIE_VIEW True] ...` |
+| Stage 1: encoder distillation | `slurm/distill_encoder.sh <config> --out <repo>/runs/encoder_distill/<run> ...` |
+| Stage 2: post-distillation | `slurm/train.sh post_distill/<run> <config> MODEL.PRETRAIN_PATH <stage 1 .pth> ...` |
+
+- Submit with `sbatch`; the header of each launcher lists its options. `slurm/submitted/` holds the scripts of past runs.
+- Outputs go to `runs/<group>/<run>/` (not in git).
+- `tools/`: VeRi-Wild split evaluation, MSMT17 results table, weight / position-grid resizing.
+- The code before the merge (including the deformable-attention work) is on the `snapshot/*` branches.
+
+---
+
 ![Python >=3.5](https://img.shields.io/badge/Python->=3.5-yellow.svg)
 ![PyTorch >=1.0](https://img.shields.io/badge/PyTorch->=1.6-blue.svg)
 
