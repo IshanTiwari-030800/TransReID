@@ -54,6 +54,9 @@ class VeriWild(BaseImageDataset):
             self.query)
         self.num_gallery_pids, self.num_gallery_imgs, self.num_gallery_cams, self.num_gallery_vids = self.get_imagedata_info(
             self.gallery)
+        # Camera ids are 0..173 but id 95 has no training image, so the count of distinct training cameras (173) is too
+        # small to index the SIE camera embedding: size it by the largest id instead.
+        self.num_train_cams = max(c for _, _, c, _ in train + query + gallery) + 1
 
     def _check_before_run(self):
         """Check if all files are available before going deeper"""

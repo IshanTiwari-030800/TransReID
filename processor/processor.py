@@ -27,6 +27,43 @@ def _unwrap(model):
     return model.module if hasattr(model, 'module') else model
 
 
+def _eval_log(cfg, epoch, mAP, cmc, step):
+    """Log one eval to wandb; with WANDB.CONTROL_MAP set, also log it as eval/control_mAP, a flat reference line
+    drawn in the eval/mAP chart (the workspace panel plots both keys)."""
+    data = {"epoch": epoch, "eval/mAP": mAP, "eval/rank1": cmc[0], "eval/rank5": cmc[4], "eval/rank10": cmc[9]}
+    if cfg.WANDB.CONTROL_MAP > 0:
+        data["eval/control_mAP"] = cfg.WANDB.CONTROL_MAP
+    _wandb_log(data, step=step)
+
+
+def _grad_norms(model, scale):
+    """L2 norms of the gradients (divided by the AMP loss scale): total and per part of the model."""
+    sq = {}
+    for name, p in _unwrap(model).named_parameters():
+        if p.grad is None:
+            continue
+        if name.startswith('base.blocks.'):
+            g = 'block{:02d}'.format(int(name.split('.')[2]))
+        elif name.startswith(('base.patch_embed.', 'base.sie_embed')):
+            g = name.split('.')[1]
+        elif name.startswith('base.'):
+            g = 'base_other'      # cls_token, pos_embed, norm
+        elif name.startswith(('b1.', 'b2.')):
+            g = 'jpm_' + name[:2]
+        elif name.startswith(('bottleneck.', 'classifier.')):
+            g = 'head_global'
+        elif name.startswith(('bottleneck_', 'classifier_')):
+            g = 'heads_local'
+        else:
+            g = 'other'
+        sq[g] = sq.get(g, 0.) + p.grad.detach().float().pow(2).sum()
+    names = sorted(sq)
+    vals = torch.stack([sq[g] for g in names]).cpu()
+    out = {'grad/' + g: v.sqrt().item() / scale for g, v in zip(names, vals)}
+    out['grad/total'] = vals.sum().sqrt().item() / scale
+    return out
+
+
 def _save_checkpoint(path, epoch, global_step, best_map, wandb_run_id, model, center_criterion,
                      optimizer, optimizer_center, scaler):
     """Full training state, written atomically so a crash mid-write can't corrupt the last good one."""
@@ -171,6 +208,9 @@ def do_train(cfg,
                 loss = loss_fn(score, feat, target, target_cam)
 
             scaler.scale(loss).backward()
+            # (under DDP the gradients are already averaged over the ranks here)
+            grads = (_grad_norms(model, scaler.get_scale()) if cfg.WANDB.LOG_GRADS and is_main_process
+                     and (n_iter + 1) % log_period == 0 else {})
 
             scaler.step(optimizer)
             scaler.update()
@@ -201,6 +241,7 @@ def do_train(cfg,
                         "train/acc": acc_meter.avg,
                         "train/lr": base_lr,
                         "epoch": epoch,
+                        **grads,
                     }, step=global_step)
 
         end_time = time.time()
@@ -242,13 +283,7 @@ def do_train(cfg,
                     for r in [1, 5, 10]:
                         logger.info("CMC curve, Rank-{:<3}:{:.1%}".format(r, cmc[r - 1]))
                     if is_main_process:
-                        _wandb_log({
-                            "epoch": epoch,
-                            "eval/mAP": mAP,
-                            "eval/rank1": cmc[0],
-                            "eval/rank5": cmc[4],
-                            "eval/rank10": cmc[9],
-                    }, step=global_step)
+                        _eval_log(cfg, epoch, mAP, cmc, global_step)
                         if mAP > best_map:
                             best_map = mAP
                             torch.save(model.state_dict(),
@@ -273,13 +308,7 @@ def do_train(cfg,
                 for r in [1, 5, 10]:
                     logger.info("CMC curve, Rank-{:<3}:{:.1%}".format(r, cmc[r - 1]))
                 if is_main_process:
-                    _wandb_log({
-                        "epoch": epoch,
-                        "eval/mAP": mAP,
-                        "eval/rank1": cmc[0],
-                        "eval/rank5": cmc[4],
-                        "eval/rank10": cmc[9],
-                    }, step=global_step)
+                    _eval_log(cfg, epoch, mAP, cmc, global_step)
                     if mAP > best_map:
                         best_map = mAP
                         torch.save(model.state_dict(),

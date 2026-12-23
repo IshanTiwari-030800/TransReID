@@ -246,10 +246,18 @@ class build_transformer_local(nn.Module):
             view_num = 0
 
         self.base = factory[cfg.MODEL.TRANSFORMER_TYPE](img_size=cfg.INPUT.SIZE_TRAIN, sie_xishu=cfg.MODEL.SIE_COE, local_feature=cfg.MODEL.JPM, camera=camera_num, view=view_num, stride_size=cfg.MODEL.STRIDE_SIZE, drop_path_rate=cfg.MODEL.DROP_PATH)
+        self.base.grad_checkpoint = cfg.MODEL.GRAD_CHECKPOINT
 
         if pretrain_choice == 'imagenet':
             self.base.load_param(model_path)
             print('Loading pretrained ImageNet model......from {}'.format(model_path))
+        init_sd = None
+        if cfg.MODEL.INIT_TRANSREID:
+            init_sd = {k.replace('module.', ''): v for k, v in torch.load(cfg.MODEL.INIT_TRANSREID, map_location='cpu').items()}
+            base_sd = {k[len('base.'):]: v for k, v in init_sd.items() if k.startswith('base.')}
+            missing, unexpected = self.base.load_state_dict(base_sd, strict=False)
+            assert not unexpected and set(missing) <= {'sie_embed'}, (missing, unexpected)
+            print('Loading trained TransReID backbone from {} (fresh: {})'.format(cfg.MODEL.INIT_TRANSREID, missing))
 
         block = self.base.blocks[-1]
         layer_norm = self.base.norm
@@ -315,6 +323,12 @@ class build_transformer_local(nn.Module):
         self.divide_length = cfg.MODEL.DEVIDE_LENGTH
         print('using divide_length size:{}'.format(self.divide_length))
         self.rearrange = rearrange
+
+        if init_sd is not None:
+            for i in ('', '_1', '_2', '_3', '_4'):
+                getattr(self, 'classifier' + i).weight.data.copy_(init_sd['classifier.weight'])
+                getattr(self, 'bottleneck' + i).load_state_dict(
+                    {k[len('bottleneck.'):]: v for k, v in init_sd.items() if k.startswith('bottleneck.')})
 
     def forward(self, x, label=None, cam_label= None, view_label=None):  # label is unused if self.cos_layer == 'no'
 

@@ -53,6 +53,10 @@ _C.MODEL.COS_LAYER = False
 _C.MODEL.DROP_PATH = 0.1
 # Recompute transformer-block activations in backward to save memory (same math, ~30% slower)
 _C.MODEL.GRAD_CHECKPOINT = False
+# JPM model only: initialise from a trained TransReID model without JPM (its transformer_best.pth) instead of ImageNet:
+# its backbone (the JPM branches then copy its last block + norm) and its neck / classifier (copied into every head).
+# The SIE embeddings start fresh. '' = off.
+_C.MODEL.INIT_TRANSREID = ''
 _C.MODEL.DROP_OUT = 0.0
 _C.MODEL.ATT_DROP_RATE = 0.0
 _C.MODEL.TRANSFORMER_TYPE = 'None'
@@ -219,6 +223,11 @@ _C.WANDB.ENABLED = True
 _C.WANDB.NAME = ''
 # Extra run tags (train_kd.py), e.g. ['teacher_vit_base_p8'] on a fine-tuning run to record the distilled student's teacher
 _C.WANDB.TAGS = []
+# Reference (control) mAP drawn as a flat line in the eval/mAP chart, as a fraction like eval/mAP (e.g. the
+# TransReID paper's ViT-B/16 result for the dataset); 0 = none.
+_C.WANDB.CONTROL_MAP = 0.0
+# Also log gradient L2 norms (total and per model part, loss scaling removed) every SOLVER.LOG_PERIOD iterations.
+_C.WANDB.LOG_GRADS = False
 
 # ---------------------------------------------------------------------------- #
 # Knowledge distillation (train_kd.py). See kd/README.md.
