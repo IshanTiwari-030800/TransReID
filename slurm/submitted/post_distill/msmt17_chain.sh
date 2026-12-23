@@ -10,7 +10,7 @@ module purge; module load python/3.11; module load rocm/6.2.4
 source /apps/software/anaconda3/etc/profile.d/conda.sh; conda activate TransReID
 UU=(GPU-eb46644a8c5d4e1f GPU-d15214a684825ef4 GPU-671a6b2f23cd8ce6 GPU-6796b15664f9f25f GPU-17b7be1aa9004ca8 GPU-a5ff767c22fb3096 GPU-428ca7e1eef4565b GPU-9a4d4be11adce22a)
 D=(DATASETS.NAMES msmt17 DATASETS.ROOT_DIR /mnt/data/ishant/datasets/)
-TE=/mnt/data/ishant/TransReID; CE=/mnt/data/ishant/CLIP-encoder-distill; TP=/mnt/data/ishant/TransReID
+TE=/mnt/data/ishant/TransReID; CE=/mnt/data/ishant/CLIP-ReID; TP=/mnt/data/ishant/TransReID
 UU3=${UU[3]}; R=/mnt/data/ishant/CLIP-ReID/runs; W=$TE/runs/encoder_distill
 log() { echo "$(date '+%b %d %H:%M') $*"; }
 tr_sj() {  # tr_sj <P> : TransReID SIE+JPM, the paper's MSMT17 recipe (configs/MSMT17/vit_transreid.yml), on GPU 3
@@ -32,9 +32,9 @@ tr_sj() {  # tr_sj <P> : TransReID SIE+JPM, the paper's MSMT17 recipe (configs/M
 clip_sie() {  # clip_sie <P> : CLIP-ReID SIE on GPU 3
   local P=$1 O=$R/msmt17_clipreid_vit_b$1_distill_sie; mkdir -p $O
   for try in 1 2; do
-    ( export ROCR_VISIBLE_DEVICES=$UU3 HIP_VISIBLE_DEVICES=0 CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8; cd /mnt/data/ishant/CLIP-ReID-master
+    ( export ROCR_VISIBLE_DEVICES=$UU3 HIP_VISIBLE_DEVICES=0 CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8; cd /mnt/data/ishant/CLIP-ReID
       python train_clipreid.py --config_file configs/person/vit_clipreid_p${P}_distill_sie.yml \
-        MODEL.CLIP_WEIGHT $CE/runs/msmt17_clip_b16_to_b${P}_e120/clip_ViT-B-8_distilled.pt "${D[@]}" OUTPUT_DIR $O \
+        MODEL.CLIP_WEIGHT $CE/runs/encoder_distill/msmt17_clip_b16_to_b${P}_e120/clip_ViT-B-8_distilled.pt "${D[@]}" OUTPUT_DIR $O \
         SOLVER.RESUME $([[ $try == 1 ]] && echo False || echo True) WANDB.PROJECT MSMT17 WANDB.NAME msmt17_clipreid_vit_b${P}_distill_sie ) >> $O/outside_slurm.log 2>&1
     rc=$?; log "CLIP-ReID SIE B/$P try $try exit $rc"; (( rc == 0 )) && break
   done

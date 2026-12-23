@@ -1,7 +1,7 @@
 """Feature distillation of the TransReID ViT backbone: frozen ImageNet ViT-B/16 (teacher, TransReID default weights
 jx_vit_base_p16_224) -> patch-interpolated ViT-B/8 or B/12 (student, --student_patch; init imagenet_vit{8,12}.pth) on
 the training images of a ReID
-dataset (no labels used). Recipe of /mnt/data/ishant/CLIP-encoder-distill/distill_clip_encoder.py; the student matches
+dataset (no labels used). Recipe of /mnt/data/ishant/CLIP-ReID/distill_encoder.py; the student matches
 the teacher's final feature, the CLS after the last norm (the feature TransReID builds on). Loss: (1 - cosine) + MSE.
 Data/input settings come from a TransReID config (same train augmentation as TransReID training).
 Output: <out>/vit_b<P>_distilled.pth, a ViT state dict in the layout of imagenet_vit<P>.pth, for MODEL.PRETRAIN_PATH.
