@@ -8,12 +8,30 @@ import torch.nn.functional as F
 from .softmax_loss import CrossEntropyLabelSmooth, LabelSmoothingCrossEntropy
 from .triplet_loss import TripletLoss
 from .center_loss import CenterLoss
+from .adasp_loss import AdaSPLoss
 
 
 def make_loss(cfg, num_classes):    # modified by gu
     sampler = cfg.DATALOADER.SAMPLER
     feat_dim = 2048
     center_criterion = CenterLoss(num_classes=num_classes, feat_dim=feat_dim, use_gpu=True)  # center loss
+    if cfg.MODEL.METRIC_LOSS_TYPE == 'adasp':
+        # AdaSP in place of triplet, same JPM weighting (0.5 global + 0.5 mean of the local branches) as the triplet path
+        adasp = AdaSPLoss(cfg.MODEL.ADASP_TEMP, 'adasp')
+        xent = CrossEntropyLabelSmooth(num_classes=num_classes) if cfg.MODEL.IF_LABELSMOOTH == 'on' else None
+        print(f"using AdaSP loss (temp {cfg.MODEL.ADASP_TEMP}, weight {cfg.MODEL.ADASP_LOSS_WEIGHT})")
+
+        def jpm(fn, x, target):
+            if isinstance(x, list):
+                return 0.5 * sum(fn(t, target) for t in x[1:]) / len(x[1:]) + 0.5 * fn(x[0], target)
+            return fn(x, target)
+
+        def loss_func(score, feat, target, target_cam):
+            ce = xent if xent is not None else F.cross_entropy
+            return cfg.MODEL.ID_LOSS_WEIGHT * jpm(ce, score, target) + \
+                   cfg.MODEL.ADASP_LOSS_WEIGHT * jpm(adasp, feat, target)
+        return loss_func, center_criterion
+
     if 'triplet' in cfg.MODEL.METRIC_LOSS_TYPE:
         if cfg.MODEL.NO_MARGIN:
             triplet = TripletLoss()

@@ -40,6 +40,9 @@ _C.MODEL.ID_LOSS_WEIGHT = 1.0
 _C.MODEL.TRIPLET_LOSS_WEIGHT = 1.0
 
 _C.MODEL.METRIC_LOSS_TYPE = 'triplet'
+# METRIC_LOSS_TYPE 'adasp': AdaSP loss (CVPR 2023) in place of triplet; temperature and weight from AdaSP's VeRi-Wild recipe
+_C.MODEL.ADASP_TEMP = 0.05
+_C.MODEL.ADASP_LOSS_WEIGHT = 0.5
 # If train with multi-gpu ddp mode, options: 'True', 'False'
 _C.MODEL.DIST_TRAIN = False
 # If train with soft triplet loss, options: 'True', 'False'
@@ -53,6 +56,12 @@ _C.MODEL.COS_LAYER = False
 _C.MODEL.DROP_PATH = 0.1
 # Recompute transformer-block activations in backward to save memory (same math, ~30% slower)
 _C.MODEL.GRAD_CHECKPOINT = False
+# Zero-pad the (normalised) input at the bottom / right up to the next multiple of the stride, so a p12 grid covers every
+# pixel (256x256 -> 264x264, 22x22 tokens), as in the padded stage-1 re-alignment (distill_vit_encoder.py --pad_to_patch 1).
+# The padded pixels add nothing to the linear patch embedding. For models with stride = patch size.
+_C.MODEL.PAD_TO_PATCH = False
+# Zero border of this many px on every side of the input before the backbone (0 = off); see model/make_model.py padded_input.
+_C.MODEL.PAD_BORDER = 0
 # JPM model only: initialise from a trained TransReID model without JPM (its transformer_best.pth) instead of ImageNet:
 # its backbone (the JPM branches then copy its last block + norm) and its neck / classifier (copied into every head).
 # The SIE embeddings start fresh. '' = off.

@@ -69,9 +69,9 @@ if __name__ == '__main__':
     logger.info("Running with config:\n{}".format(cfg))
 
     if cfg.MODEL.DIST_TRAIN:
-        # Must exceed rank 0's full evaluation, during which the other ranks wait at a barrier. A rank that
-        # hangs mid-step is only detected (and the job killed, so it can be resumed) after this long.
-        timeout_min = int(os.environ.get('DIST_TIMEOUT_MIN', 120))
+        # Must exceed rank 0's full evaluation, during which the other ranks wait at a barrier (longest seen ~5 min).
+        # A rank that hangs mid-step is detected (and the job killed, so it can be resumed) after this long.
+        timeout_min = int(os.environ.get('DIST_TIMEOUT_MIN', 30))
         torch.distributed.init_process_group(backend='nccl', init_method='env://',
                                              timeout=datetime.timedelta(minutes=timeout_min))
 

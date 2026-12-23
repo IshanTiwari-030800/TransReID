@@ -90,7 +90,7 @@ if __name__ == '__main__':
             f.write(cfg.dump())
 
     if cfg.MODEL.DIST_TRAIN:
-        timeout_min = int(os.environ.get('DIST_TIMEOUT_MIN', 120))
+        timeout_min = int(os.environ.get('DIST_TIMEOUT_MIN', 30))   # > rank 0's evaluation; a hung collective aborts after this
         torch.distributed.init_process_group(backend='nccl', init_method='env://',
                                              timeout=datetime.timedelta(minutes=timeout_min))
 

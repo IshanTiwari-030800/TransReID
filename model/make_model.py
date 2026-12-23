@@ -2,9 +2,27 @@ import torch
 import torch.nn as nn
 from .backbones.resnet import ResNet, Bottleneck
 import copy
-from .backbones.vit_pytorch import vit_base_patch16_224_TransReID, vit_base_patch12_224_TransReID, vit_base_patch8_224_TransReID, vit_base_patch8x4_224_TransReID, vit_small_patch16_224_TransReID, deit_small_patch16_224_TransReID
+from .backbones.vit_pytorch import vit_base_patch16_224_TransReID, vit_base_patch12_224_TransReID, vit_base_patch8_224_TransReID, vit_base_patch8x4_224_TransReID, vit_base_patch4_224_TransReID, vit_small_patch16_224_TransReID, deit_small_patch16_224_TransReID
 from .backbones.deformable_vit import deformable_vit_base_patch8_TransReID
 from loss.metric_learning import Arcface, Cosface, AMSoftmax, CircleLoss
+
+
+def padded_input(cfg):
+    """(backbone img_size, (pad top, bottom, left, right)).
+    MODEL.PAD_BORDER b: zero border of b px on every side (e.g. 128x128 + b=4 -> 136x136: B/16 at stride 8 then has 16x16 tokens,
+    exactly B/8's count at 128x128). MODEL.PAD_TO_PATCH: then pad bottom/right so the stride grid covers every pixel."""
+    h, w = cfg.INPUT.SIZE_TRAIN
+    b = cfg.MODEL.PAD_BORDER
+    if not cfg.MODEL.PAD_TO_PATCH and not b:
+        return (h, w), (0, 0, 0, 0)
+    assert list(cfg.INPUT.SIZE_TEST) == [h, w], 'MODEL.PAD_TO_PATCH / PAD_BORDER assume SIZE_TEST == SIZE_TRAIN'
+    H, W = h + 2 * b, w + 2 * b
+    ph, pw = ((-H) % cfg.MODEL.STRIDE_SIZE[0], (-W) % cfg.MODEL.STRIDE_SIZE[1]) if cfg.MODEL.PAD_TO_PATCH else (0, 0)
+    return (H + ph, W + pw), (b, b + ph, b, b + pw)
+
+
+def pad_input(x, pad):
+    return nn.functional.pad(x, (pad[2], pad[3], pad[0], pad[1])) if any(pad) else x
 
 def shuffle_unit(features, shift, group, begin=1):
 
@@ -147,7 +165,8 @@ class build_transformer(nn.Module):
             deform_kwargs = dict(deform_blocks=cfg.MODEL.DEFORM.BLOCKS, deform_groups=cfg.MODEL.DEFORM.GROUPS,
                                  deform_downsample=cfg.MODEL.DEFORM.DOWNSAMPLE, deform_kernel=cfg.MODEL.DEFORM.KERNEL,
                                  deform_offset_range=cfg.MODEL.DEFORM.OFFSET_RANGE)
-        self.base = factory[cfg.MODEL.TRANSFORMER_TYPE](img_size=cfg.INPUT.SIZE_TRAIN, sie_xishu=cfg.MODEL.SIE_COE,
+        img_size, self.pad_hw = padded_input(cfg)
+        self.base = factory[cfg.MODEL.TRANSFORMER_TYPE](img_size=img_size, sie_xishu=cfg.MODEL.SIE_COE,
                                                         camera=camera_num, view=view_num, stride_size=cfg.MODEL.STRIDE_SIZE, drop_path_rate=cfg.MODEL.DROP_PATH,
                                                         drop_rate= cfg.MODEL.DROP_OUT,
                                                         attn_drop_rate=cfg.MODEL.ATT_DROP_RATE, **deform_kwargs)
@@ -191,7 +210,7 @@ class build_transformer(nn.Module):
             self.load_param(model_path)
 
     def forward(self, x, label=None, cam_label= None, view_label=None):
-        global_feat = self.base(x, cam_label=cam_label, view_label=view_label)
+        global_feat = self.base(pad_input(x, self.pad_hw), cam_label=cam_label, view_label=view_label)
 
         feat = self.bottleneck(global_feat)
 
@@ -245,7 +264,8 @@ class build_transformer_local(nn.Module):
         else:
             view_num = 0
 
-        self.base = factory[cfg.MODEL.TRANSFORMER_TYPE](img_size=cfg.INPUT.SIZE_TRAIN, sie_xishu=cfg.MODEL.SIE_COE, local_feature=cfg.MODEL.JPM, camera=camera_num, view=view_num, stride_size=cfg.MODEL.STRIDE_SIZE, drop_path_rate=cfg.MODEL.DROP_PATH)
+        img_size, self.pad_hw = padded_input(cfg)
+        self.base = factory[cfg.MODEL.TRANSFORMER_TYPE](img_size=img_size, sie_xishu=cfg.MODEL.SIE_COE, local_feature=cfg.MODEL.JPM, camera=camera_num, view=view_num, stride_size=cfg.MODEL.STRIDE_SIZE, drop_path_rate=cfg.MODEL.DROP_PATH)
         self.base.grad_checkpoint = cfg.MODEL.GRAD_CHECKPOINT
 
         if pretrain_choice == 'imagenet':
@@ -332,7 +352,7 @@ class build_transformer_local(nn.Module):
 
     def forward(self, x, label=None, cam_label= None, view_label=None):  # label is unused if self.cos_layer == 'no'
 
-        features = self.base(x, cam_label=cam_label, view_label=view_label)
+        features = self.base(pad_input(x, self.pad_hw), cam_label=cam_label, view_label=view_label)
 
         # global branch
         b1_feat = self.b1(features) # [64, 129, 768]
@@ -413,6 +433,7 @@ __factory_T_type = {
     'vit_base_patch12_224_TransReID': vit_base_patch12_224_TransReID,
     'vit_base_patch8_224_TransReID': vit_base_patch8_224_TransReID,
     'vit_base_patch8x4_224_TransReID': vit_base_patch8x4_224_TransReID,
+    'vit_base_patch4_224_TransReID': vit_base_patch4_224_TransReID,
     'deformable_vit_base_patch8_TransReID': deformable_vit_base_patch8_TransReID,
     'deit_base_patch16_224_TransReID': vit_base_patch16_224_TransReID,
     'vit_small_patch16_224_TransReID': vit_small_patch16_224_TransReID,
